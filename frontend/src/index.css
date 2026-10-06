@@ -1,0 +1,201 @@
+/* =============================================================================
+   index.css - Estilos globales y tokens de diseño
+   -----------------------------------------------------------------------------
+   Tailwind v4 genera las clases utilitarias. Aquí definimos:
+   1. La rampa de 11 verdes (único vocabulario tonal de la app).
+   2. Tokens semánticos (fondo, texto, primario...) para modo claro y oscuro.
+   3. Detalles del navegador: selección, foco, cursor de texto, scrollbars.
+   4. La greca escalonada, usada como borde del tapete.
+   ============================================================================= */
+
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   1. Rampa de verdes, a partir de la paleta del equipo
+   (#1B4332 primario, #2D6A4F secundario, #40916C terciario).
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-verde-50: #f1f8f3;
+  --color-verde-100: #d8f3dc;
+  --color-verde-200: #b7e4c7;
+  --color-verde-300: #95d5b2;
+  --color-verde-400: #74c69d;
+  --color-verde-500: #52b788;
+  --color-verde-600: #40916c;
+  --color-verde-700: #2d6a4f;
+  --color-verde-800: #1b4332;
+  --color-verde-900: #10301f;
+  --color-verde-950: #081c15;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Curvas de animación: salida fuerte para entradas y respuestas de la UI. */
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-movimiento: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   2. Tokens semánticos. Las clases bg-fondo, text-texto, etc. leen estas
+   variables, así que el modo oscuro solo cambia sus valores.
+   --------------------------------------------------------------------------- */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-barra: var(--barra);
+  --color-sobre-barra: var(--sobre-barra);
+  --color-texto: var(--texto);
+  --color-texto-2: var(--texto-2);
+  --color-divisor: var(--divisor);
+  --color-control: var(--control);
+  --color-primario: var(--primario);
+  --color-primario-hover: var(--primario-hover);
+  --color-sobre-primario: var(--sobre-primario);
+  --color-activo: var(--activo);
+  --color-seleccion: var(--seleccion);
+  --color-error: var(--error);
+  --color-franja-1: var(--franja-1);
+  --color-franja-2: var(--franja-2);
+  --color-franja-3: var(--franja-3);
+  --color-franja-4: var(--franja-4);
+  --color-sobre-franja-1: var(--sobre-franja-1);
+  --color-sobre-franja-2: var(--sobre-franja-2);
+  --color-sobre-franja-3: var(--sobre-franja-3);
+  --color-sobre-franja-4: var(--sobre-franja-4);
+}
+
+/* Modo claro (predeterminado): pensado para el celular a la luz del día
+   y para el proyector del salón. */
+:root {
+  --fondo: #f1f8f3;          /* verde-50 */
+  --superficie: #fbfdfb;
+  --barra: #1b4332;          /* verde-800 */
+  --sobre-barra: #f1f8f3;
+  --texto: #212529;          /* neutro del equipo */
+  --texto-2: #2d6a4f;        /* verde-700: texto secundario teñido, no gris */
+  --divisor: #b7e4c7;        /* verde-200 */
+  --control: #40916c;        /* verde-600: borde de campos (contraste 3:1) */
+  --primario: #1b4332;
+  --primario-hover: #2d6a4f;
+  --sobre-primario: #f1f8f3;
+  --activo: #52b788;         /* verde-500: reservado SOLO para el paso activo */
+  --seleccion: #d8f3dc;      /* verde-100: opción elegida */
+  --error: #b42318;
+  /* Franjas del tapete, de la categoría que más pesa a la que menos. */
+  --franja-1: #1b4332;
+  --franja-2: #40916c;
+  --franja-3: #74c69d;
+  --franja-4: #b7e4c7;
+  /* Texto legible sobre cada franja (contraste AA). */
+  --sobre-franja-1: #f1f8f3;
+  --sobre-franja-2: #081c15;
+  --sobre-franja-3: #081c15;
+  --sobre-franja-4: #081c15;
+  color-scheme: light;
+}
+
+/* Modo oscuro: sigue la configuración del dispositivo. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #081c15;        /* verde-950 */
+    --superficie: #0d261c;
+    --barra: #10301f;        /* verde-900 */
+    --sobre-barra: #d8f3dc;
+    --texto: #e7f3ea;
+    --texto-2: #95d5b2;      /* verde-300 */
+    --divisor: #1b4332;
+    --control: #74c69d;      /* verde-400 */
+    --primario: #95d5b2;
+    --primario-hover: #b7e4c7;
+    --sobre-primario: #081c15;
+    --activo: #52b788;
+    --seleccion: #1b4332;
+    --error: #fda29b;
+    --franja-1: #d8f3dc;
+    --franja-2: #95d5b2;
+    --franja-3: #52b788;
+    --franja-4: #2d6a4f;
+    --sobre-franja-1: #081c15;
+    --sobre-franja-2: #081c15;
+    --sobre-franja-3: #081c15;
+    --sobre-franja-4: #e7f3ea;
+    color-scheme: dark;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3. Base y detalles del navegador
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--fondo);
+    color: var(--texto);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--control) transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--primario);
+    accent-color: var(--primario);
+  }
+
+  ::selection {
+    background: var(--color-verde-200);
+    color: var(--color-verde-950);
+  }
+
+  /* Anillo de foco visible solo al navegar con teclado. */
+  :focus-visible {
+    outline: 2px solid var(--texto-2);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* Cifras alineadas en columnas (tabulares). */
+.cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   4. Greca escalonada: una tira de pirámides escalonadas, como la cenefa de
+   un tapete. Toma el color del texto (currentColor) gracias a la máscara.
+   --------------------------------------------------------------------------- */
+.greca {
+  height: 10px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 10V7.5h2.5V5H5V2.5h2.5V0h5v2.5H15V5h2.5v2.5H20V10z'/%3E%3C/svg%3E") repeat-x left bottom / 20px 10px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 10V7.5h2.5V5H5V2.5h2.5V0h5v2.5H15V5h2.5v2.5H20V10z'/%3E%3C/svg%3E") repeat-x left bottom / 20px 10px;
+}
+
+.greca-invertida {
+  transform: scaleY(-1);
+}
+
+/* Respuesta táctil al presionar cualquier botón. */
+.presionable {
+  transition:
+    transform 160ms var(--ease-salida),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.presionable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presionable:active:not(:disabled) {
+    transform: none;
+  }
+}

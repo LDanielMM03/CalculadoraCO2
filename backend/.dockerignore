@@ -1,0 +1,4 @@
+# Archivos que NO se copian a la imagen de Docker
+node_modules
+npm-debug.log
+.env

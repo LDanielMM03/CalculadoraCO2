@@ -1,0 +1,97 @@
+# =============================================================================
+# Huella de Carbono Estudiantil - Orquestación de contenedores
+# -----------------------------------------------------------------------------
+# Tres servicios:
+#   web -> Nginx: sirve el frontend y reenvía /api al backend (único puerto
+#          expuesto al host).
+#   api -> Node.js + Express: lógica del servidor y acceso a la base.
+#   db  -> PostgreSQL: almacenamiento persistente (solo red interna).
+#
+# Las credenciales se leen del archivo .env (ver .env.example).
+# =============================================================================
+
+name: huella-carbono
+
+services:
+  # ---------------------------------------------------------------------------
+  # Base de datos
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:18.6-alpine          # Versión fijada (nunca "latest")
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: America/Mexico_City            # Para que CURRENT_DATE use la hora local
+      PGTZ: America/Mexico_City
+    volumes:
+      # A partir de PostgreSQL 18 el volumen se monta en /var/lib/postgresql
+      # (en versiones anteriores era /var/lib/postgresql/data).
+      - datos_pg:/var/lib/postgresql
+      # Los scripts .sql de esta carpeta se ejecutan en orden alfabético,
+      # SOLO la primera vez (cuando el volumen está vacío).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # pg_isready confirma que PostgreSQL ya acepta conexiones.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - red_interna
+    # Sin "ports": la base NO es accesible desde el host.
+
+  # ---------------------------------------------------------------------------
+  # API (backend)
+  # ---------------------------------------------------------------------------
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      PUERTO: 3000
+      # Datos de conexión a PostgreSQL. "db" es el nombre del servicio, que
+      # Docker resuelve como nombre de host dentro de la red interna.
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy       # Espera a que la base esté lista
+    healthcheck:
+      # La API se considera sana si /api/salud responde con éxito.
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/salud || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - red_interna
+    # Sin "ports": solo Nginx habla con la API.
+
+  # ---------------------------------------------------------------------------
+  # Servidor web (frontend + proxy)
+  # ---------------------------------------------------------------------------
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      # Único puerto expuesto: <puerto del host>:<puerto del contenedor>
+      - "${PUERTO_WEB:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - red_interna
+
+# Red privada compartida por los tres servicios.
+networks:
+  red_interna:
+    driver: bridge
+
+# Volumen con nombre: los datos sobreviven a "docker compose down".
+# Solo se borran con "docker compose down -v".
+volumes:
+  datos_pg:

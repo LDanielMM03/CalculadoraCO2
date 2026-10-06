@@ -1,0 +1,25 @@
+# Credenciales reales (solo se sube .env.example)
+.env
+
+# Dependencias de Node.js (se instalan con npm)
+node_modules/
+
+# Registros
+*.log
+npm-debug.log*
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Archivos de trabajo de la skill de diseño impeccable (no se suben)
+.impeccable/
+DESIGN.md
+
+# Compilación del frontend
+dist/
+
+# Contexto de producto de la skill impeccable (no se sube)
+PRODUCT.md
