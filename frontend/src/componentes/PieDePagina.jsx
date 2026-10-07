@@ -3,6 +3,8 @@
 // -----------------------------------------------------------------------------
 // Consulta /api/salud al cargar. El punto de color indica un estado real
 // (API y base de datos conectadas o no), no es decoración.
+// No es una región "en vivo": los lectores de pantalla no lo anuncian en cada
+// carga, pero lo leen al llegar a él.
 // =============================================================================
 
 import { useEffect, useState } from 'react';
@@ -31,10 +33,10 @@ export default function PieDePagina() {
     <footer className="border-t border-divisor">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-texto-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>Desarrollo Sustentable, Instituto Tecnológico de Oaxaca</p>
-        <p className="flex items-center gap-2" role="status">
+        <p className="flex items-center gap-2">
           <span
             className={`size-2 rounded-full ${
-              estado === 'ok' ? 'bg-verde-600' : estado === 'error' ? 'bg-error' : 'bg-divisor'
+              estado === 'ok' ? 'bg-primario' : estado === 'error' ? 'bg-error' : 'bg-divisor'
             }`}
             aria-hidden="true"
           />

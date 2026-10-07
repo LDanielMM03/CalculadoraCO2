@@ -151,4 +151,5 @@ function validarRespuesta(cuerpo) {
   return errores;
 }
 
-module.exports = { validarRespuesta };
+// CARRERAS también la usa routes/estadisticas.js para validar el filtro.
+module.exports = { validarRespuesta, CARRERAS };

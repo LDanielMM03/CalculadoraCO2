@@ -18,6 +18,7 @@ import {
   CaretDown,
   WarningCircle,
 } from '@phosphor-icons/react';
+import { CAMPO } from './estilos';
 
 const ICONOS = { PersonSimpleBike, Bus, Van, Moped, Taxi, Motorcycle, Car };
 
@@ -72,13 +73,18 @@ function CampoOpciones({ pregunta, valor, alCambiar, error, idError }) {
 // --- Botones en fila de opción única ---------------------------------------------
 function CampoSegmentos({ pregunta, valor, alCambiar, error, idError }) {
   // Opciones muy cortas (como los días 1 a 7) van en una sola fila pareja.
+  // Ahí cada botón toma su parte del ancho (unos 36px en un celular de 375px)
+  // con 44px de alto, para que la fila nunca se salga del panel.
   const cortas = pregunta.opciones.every((op) => op.texto.length <= 2);
   return (
     <fieldset aria-describedby={error ? idError : undefined}>
       <legend className="text-base font-semibold">{pregunta.etiqueta}</legend>
-      <div className={cortas ? 'mt-3 grid max-w-md grid-cols-7 gap-2' : 'mt-3 flex flex-wrap gap-2'}>
+      <div className={cortas ? 'mt-3 grid max-w-md grid-cols-7 gap-1.5 sm:gap-2' : 'mt-3 flex flex-wrap gap-2'}>
         {pregunta.opciones.map((op) => (
-          <label key={op.valor} className={`${OPCION} min-h-11 min-w-11 justify-center px-3.5 py-2 text-sm sm:text-base`}>
+          <label
+            key={op.valor}
+            className={`${OPCION} min-h-11 justify-center py-2 text-sm sm:text-base ${cortas ? 'min-w-0' : 'min-w-11 px-3.5'}`}
+          >
             <input
               type="radio"
               name={pregunta.id}
@@ -96,11 +102,6 @@ function CampoSegmentos({ pregunta, valor, alCambiar, error, idError }) {
     </fieldset>
   );
 }
-
-// Clases compartidas por el campo numérico y la lista desplegable.
-const CAMPO =
-  'h-12 w-full rounded-lg border bg-superficie px-3.5 text-base text-texto ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto-2';
 
 // --- Campo numérico con unidad ----------------------------------------------------
 function CampoNumero({ pregunta, valor, alCambiar, error, idError }) {

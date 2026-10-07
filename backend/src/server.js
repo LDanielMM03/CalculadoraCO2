@@ -10,6 +10,7 @@ const { cerrar } = require('./db');
 const rutaSalud = require('./routes/salud');
 const rutaFactores = require('./routes/factores');
 const rutaRespuestas = require('./routes/respuestas');
+const rutaEstadisticas = require('./routes/estadisticas');
 
 const PUERTO = Number(process.env.PUERTO) || 3000;
 
@@ -29,6 +30,7 @@ app.set('trust proxy', 1);
 app.use('/api/salud', rutaSalud);
 app.use('/api/factores', rutaFactores);
 app.use('/api/respuestas', rutaRespuestas);
+app.use('/api/estadisticas', rutaEstadisticas);
 
 // Cualquier otra ruta de /api que no exista responde 404.
 app.use('/api', (req, res) => {

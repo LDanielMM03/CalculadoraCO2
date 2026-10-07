@@ -8,6 +8,14 @@
 #   db  -> PostgreSQL: almacenamiento persistente (solo red interna).
 #
 # Las credenciales se leen del archivo .env (ver .env.example).
+# Hay dos usuarios de PostgreSQL:
+#   - POSTGRES_USER: administrador (superusuario); solo lo usan la base y las
+#     herramientas que se ejecutan a mano.
+#   - API_DB_USER: el de la API, con permisos mínimos (db/init/03_usuario_api.sh).
+#
+# Herramienta que NO se inicia con "up" (perfil "herramientas"):
+#   docker compose run --rm recalcular   -> recalcula los kg de las respuestas
+#                                           guardadas con los factores actuales.
 # =============================================================================
 
 name: huella-carbono
@@ -25,6 +33,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       TZ: America/Mexico_City            # Para que CURRENT_DATE use la hora local
       PGTZ: America/Mexico_City
+      # Usuario de la API: lo crea db/init/03_usuario_api.sh la primera vez.
+      API_DB_USER: ${API_DB_USER:-huella_api}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Falta API_DB_PASSWORD en el archivo .env (ver .env.example)}
     volumes:
       # A partir de PostgreSQL 18 el volumen se monta en /var/lib/postgresql
       # (en versiones anteriores era /var/lib/postgresql/data).
@@ -55,8 +66,9 @@ services:
       PGHOST: db
       PGPORT: 5432
       PGDATABASE: ${POSTGRES_DB}
-      PGUSER: ${POSTGRES_USER}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      # La API entra con el usuario de permisos mínimos, no con el administrador.
+      PGUSER: ${API_DB_USER:-huella_api}
+      PGPASSWORD: ${API_DB_PASSWORD:?Falta API_DB_PASSWORD en el archivo .env (ver .env.example)}
     depends_on:
       db:
         condition: service_healthy       # Espera a que la base esté lista
@@ -86,7 +98,31 @@ services:
     networks:
       - red_interna
 
-# Red privada compartida por los tres servicios.
+  # ---------------------------------------------------------------------------
+  # Herramienta: recalcular las respuestas guardadas
+  # ---------------------------------------------------------------------------
+  # Usa el mismo código de la API (backend/src/recalcular.js). No arranca con
+  # "docker compose up"; se ejecuta a mano cuando cambia un factor de emisión:
+  #   docker compose run --rm recalcular
+  recalcular:
+    build: ./backend
+    profiles: ["herramientas"]
+    command: ["node", "src/recalcular.js"]
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      # Necesita modificar respuestas, algo que el usuario de la API no puede
+      # hacer; por eso usa el administrador, solo mientras dura el recálculo.
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - red_interna
+
+# Red privada compartida por los servicios.
 networks:
   red_interna:
     driver: bridge

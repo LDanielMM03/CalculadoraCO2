@@ -10,7 +10,7 @@
 // =============================================================================
 
 import { motion, useReducedMotion } from 'motion/react';
-import { Bus, Lightning, ForkKnife, TShirt } from '@phosphor-icons/react';
+import { ICONOS_CATEGORIA } from './iconos';
 import { NOMBRES_CATEGORIA, formatearKg } from '../logica/calculo';
 
 // Clases de color por posición: la categoría que más pesa usa el verde más intenso.
@@ -21,7 +21,6 @@ const COLORES = [
   'bg-franja-4 text-sobre-franja-4',
 ];
 const MUESTRAS = ['bg-franja-1', 'bg-franja-2', 'bg-franja-3', 'bg-franja-4'];
-const ICONOS = { transporte: Bus, energia: Lightning, alimentacion: ForkKnife, consumo: TShirt };
 
 // Textura sutil de trama: líneas horizontales finas, como hilos de lana.
 const TRAMA = {
@@ -71,7 +70,7 @@ export default function Tapete({ datos, grande = false, tejer = false, leyenda =
       {grande && total > 0 && (
         <div className="flex gap-[3px]" aria-hidden="true">
           {visibles.map((d) => {
-            const Icono = ICONOS[d.categoria];
+            const Icono = ICONOS_CATEGORIA[d.categoria];
             return (
               <div key={d.categoria} className="@container min-w-[28px]" style={{ flexGrow: d.kg, flexBasis: 0 }}>
                 <div

@@ -16,11 +16,20 @@ import Boton from './Boton';
 
 const MAX_ENVIOS = 2;
 const ESPERA_LIMITE_MS = 60 * 1000; // La ventana del límite de envíos en la API
+const TEXTO_LIMITE = 'Se enviaron muchos resultados desde esta red. En un minuto podrás enviar el tuyo.';
+
+// Fallas que no se arreglan reintentando: en ellas no se ofrece el botón.
+//   400: el servidor rechazó los datos;
+//   409: el servidor recalculó los kg y no coinciden (por ejemplo, el equipo
+//        corrigió un factor mientras la persona contestaba).
+const FALLAS_SIN_REINTENTO = [400, 409];
 
 // Mensaje para cada tipo de falla: dice el problema y cómo seguir.
 function mensajeDeError(estadoHttp) {
   if (estadoHttp === 0) return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
   if (estadoHttp === 400) return 'No pudimos guardar este resultado. Tu cálculo no cambia y sigue en pantalla.';
+  if (estadoHttp === 409)
+    return 'Los factores de emisión se actualizaron mientras contestabas. Recarga la página: tus respuestas se conservan y verás tu resultado actualizado para enviarlo.';
   return 'No pudimos guardar tu resultado. Inténtalo de nuevo en unos minutos.';
 }
 
@@ -69,10 +78,18 @@ export default function EnvioAnonimo({ datos, firmasEnviadas, alEnviar }) {
     } catch (error) {
       setFalla(error.estado);
       setEstado(error.estado === 429 ? 'limite' : 'error');
-      // En un 400 el botón desaparece: el foco pasa al mensaje para no perderse.
-      if (error.estado === 400) requestAnimationFrame(() => nodoActual.current?.focus());
+      // Sin botón (400 o 409), el foco pasa al mensaje para no perderse.
+      if (FALLAS_SIN_REINTENTO.includes(error.estado)) requestAnimationFrame(() => nodoActual.current?.focus());
     }
   };
+
+  // Aviso solo para lectores de pantalla: anuncia lo que cambia sin mover el
+  // foco (el envío en curso, una falla o el límite). Cuando el contenido se
+  // reemplaza (enviado, error 400 o 409), el foco pasa al mensaje y se lee ahí.
+  let aviso = '';
+  if (estado === 'enviando') aviso = 'Enviando tu resultado…';
+  else if (estado === 'limite') aviso = TEXTO_LIMITE;
+  else if (estado === 'error' && !FALLAS_SIN_REINTENTO.includes(falla)) aviso = mensajeDeError(falla);
 
   let contenido;
   if (yaEnviada) {
@@ -100,8 +117,8 @@ export default function EnvioAnonimo({ datos, firmasEnviadas, alEnviar }) {
               ? 'Enviar corrección'
               : 'Enviar de forma anónima';
     const Icono = estado === 'error' ? ArrowClockwise : estado === 'limite' ? Clock : PaperPlaneTilt;
-    // Un error 400 no se arregla reintentando, así que no se ofrece el botón.
-    const mostrarBoton = !(estado === 'error' && falla === 400);
+    // Un 400 o un 409 no se arreglan reintentando, así que no se ofrece el botón.
+    const mostrarBoton = !(estado === 'error' && FALLAS_SIN_REINTENTO.includes(falla));
 
     contenido = (
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
@@ -124,7 +141,7 @@ export default function EnvioAnonimo({ datos, firmasEnviadas, alEnviar }) {
             // El límite no es un error de la persona: se muestra en tono neutro.
             <p className="mt-3 flex items-start gap-1.5 text-sm text-texto-2">
               <Clock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              Se enviaron muchos resultados desde esta red. En un minuto podrás enviar el tuyo.
+              {TEXTO_LIMITE}
             </p>
           )}
         </div>
@@ -139,7 +156,10 @@ export default function EnvioAnonimo({ datos, firmasEnviadas, alEnviar }) {
   }
 
   return (
-    <section className="border-y border-divisor py-7" aria-live="polite">
+    <section className="border-y border-divisor py-7">
+      <p role="status" className="sr-only">
+        {aviso}
+      </p>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={clave}

@@ -3,8 +3,10 @@
 Prototipo para la materia de **Desarrollo Sustentable** (Ingeniería en Sistemas
 Computacionales, Instituto Tecnológico de Oaxaca). Aplicación web que calcula
 la huella de carbono anual de un estudiante, muestra de dónde provienen sus
-emisiones y da recomendaciones de reducción. Las respuestas se guardan de forma
-**anónima**.
+emisiones, da recomendaciones de reducción, la compara con el promedio del Tec
+y con otros países, y permite simular cambios de hábitos. Las respuestas se
+guardan de forma **anónima** y alimentan unas estadísticas grupales por carrera
+y semestre.
 
 ## Arquitectura
 
@@ -37,7 +39,7 @@ la imagen final solo contiene Nginx con archivos estáticos.
 | `react`, `react-dom` | Componentes de la interfaz (cuestionario, resultados). |
 | `vite`, `@vitejs/plugin-react` | Compilan el proyecto a HTML, CSS y JS estáticos (solo en la compilación). |
 | `tailwindcss`, `@tailwindcss/vite` | Estilos utilitarios con los colores y tipografía del proyecto (solo en la compilación). |
-| `motion` | Transiciones entre pasos y el "tejido" del tapete en resultados. |
+| `motion` | Transiciones entre pasos, el "tejido" del tapete y la línea de la pestaña elegida en resultados. |
 | `@phosphor-icons/react` | Íconos de un solo estilo (transporte, energía, etc.). |
 | `chart.js` | Gráfica de kilogramos por actividad en resultados. |
 | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono` | Tipografías incluidas en el proyecto, sin pedirlas a servidores externos. |
@@ -64,12 +66,15 @@ dentro de los contenedores.
 
 ## Cómo levantar el proyecto
 
-1. Crea tu archivo de variables de entorno a partir del ejemplo y cambia la
-   contraseña:
+1. Crea tu archivo de variables de entorno a partir del ejemplo y cambia las
+   **dos** contraseñas (`POSTGRES_PASSWORD` y `API_DB_PASSWORD`):
 
    ```bash
    cp .env.example .env
    ```
+
+   Si ya tenías un `.env` de antes, agrégale la línea `API_DB_PASSWORD=...`
+   (ver `.env.example`); sin ella Docker no arranca y lo dice en el mensaje.
 
 2. Construye y levanta los tres servicios:
 
@@ -82,8 +87,44 @@ dentro de los contenedores.
 3. Abre en el navegador: <http://localhost:8080>
    (o el puerto que hayas puesto en `PUERTO_WEB`).
 
-La página de inicio muestra el **estado del sistema**: si la API y la base de
-datos están conectadas, ambos indicadores aparecen en verde.
+El pie de página muestra el **estado del sistema**: "Sistema en línea" si la
+API y la base de datos responden, o "Sin conexión con el servidor" si no.
+
+## Pantallas
+
+| Pantalla | Qué muestra |
+|---|---|
+| **Inicio** | La pregunta principal, el botón "Empezar" y un tapete de ejemplo (datos ficticios rotulados). Si ya hay respuestas en la pestaña, muestra "Continuar donde te quedaste" y "Empezar de nuevo". |
+| **Cuestionario** | 5 pasos (Transporte, Energía, Alimentación, Consumo y Tus datos) con 15 preguntas y validación en cada paso. |
+| **Resultados** | Arriba, el total anual. Debajo, cuatro pestañas (ver abajo). Al final, en todas las pestañas, el envío anónimo y los botones "Revisar respuestas" y "Empezar de nuevo". |
+| **Estadísticas** | Promedios anónimos del Tec con filtros por carrera y semestre: promedio total, tapete por categoría, barras por carrera y comparación con otros países. |
+
+Pestañas de **Resultados**:
+
+| Pestaña | Contenido |
+|---|---|
+| **Tu huella** | El tapete por categoría, la categoría que más pesa con 3 recomendaciones y la gráfica de kg por actividad. |
+| **Comparaciones** | Tu huella frente al promedio del Tec (total y por categoría) y frente a México y otros países. |
+| **Simulador** | "¿Y si cambias algo?": controles de hábitos que muestran al instante la nueva huella y el ahorro. |
+| **Cómo se calculó** | La fórmula, los supuestos y cada factor de emisión con su fuente (o marcado como provisional). |
+
+Navegación:
+
+- El botón **Estadísticas** de la barra superior abre las estadísticas desde
+  cualquier pantalla; "Volver" regresa a donde estabas, sin perder respuestas.
+  Desde la pestaña Comparaciones también hay un botón "Ver estadísticas del Tec".
+- La pestaña de resultados se recuerda al ir a estadísticas y volver.
+- Las pestañas funcionan con teclado: flechas izquierda y derecha, Inicio y Fin.
+- El nombre de la aplicación (barra superior) regresa al inicio **sin borrar**
+  las respuestas; ahí se puede continuar o empezar de nuevo.
+- El botón "Atrás" del navegador (o el gesto de atrás del celular) regresa a la
+  pantalla o al paso anterior, en vez de salir de la app.
+- El riel de pasos permite ir a cualquier paso ya contestado, también hacia
+  adelante (por ejemplo, al revisar las respuestas desde resultados).
+- Si la página se recarga, el avance no se pierde (ver Privacidad).
+- Al cambiar de pantalla o de paso, el foco del teclado pasa al título de lo
+  nuevo, y el título de la pestaña del navegador dice dónde estás
+  (por ejemplo, "Paso 2 de 5: Energía").
 
 ## Cómo probarlo
 
@@ -94,6 +135,11 @@ docker compose ps
 # Probar la API a través de Nginx
 curl http://localhost:8080/api/salud
 # Respuesta esperada: {"estado":"ok","api":"funcionando","baseDatos":"conectada"}
+
+# Estadísticas: general, por semestre y con un filtro inválido (responde 400)
+curl http://localhost:8080/api/estadisticas
+curl "http://localhost:8080/api/estadisticas?semestre=5"
+curl "http://localhost:8080/api/estadisticas?semestre=13"
 
 # Ver los registros de un servicio
 docker compose logs api
@@ -122,6 +168,27 @@ docker compose down -v      # -v elimina también el volumen (¡borra los datos!
 docker compose up --build
 ```
 
+## Datos de ejemplo (ficticios)
+
+Para demostrar las estadísticas sin esperar respuestas reales, hay un script
+con **95 respuestas ficticias** repartidas en las 10 carreras y varios
+semestres. Algunos grupos de carrera + semestre quedan con menos de 5
+respuestas a propósito, para ver la regla del anonimato.
+
+- Está en `db/ejemplos/`, **separado** de `db/init/`: nunca se ejecuta solo.
+- Cada fila lleva `{"ficticio": true}` en la columna `detalle`, así que se
+  pueden borrar sin tocar las respuestas reales.
+- Se puede ejecutar varias veces: primero borra las ficticias anteriores. Los
+  valores son fijos, así que los promedios siempre salen iguales.
+
+```bash
+# Cargar los datos ficticios
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/ejemplos/respuestas_ficticias.sql
+
+# Borrarlos (solo los ficticios)
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/ejemplos/borrar_ficticias.sql
+```
+
 ## Estructura del repositorio
 
 ```
@@ -134,19 +201,28 @@ docker compose up --build
 │   ├── package.json
 │   ├── index.html
 │   └── src/
-│       ├── componentes/   # Inicio, Cuestionario, Resultados, Tapete, Gráfica...
-│       ├── datos/         # Preguntas, carreras, supuestos y recomendaciones
-│       ├── logica/        # Motor de cálculo (actividad x factor)
+│       ├── componentes/   # Pantallas (Inicio, Cuestionario, Resultados, Estadisticas)
+│       │                  # y sus piezas (Tapete, Pestanas, Simulador, Comparacion...)
+│       ├── datos/         # Preguntas, carreras, supuestos, recomendaciones,
+│       │                  # controles del simulador y referencias de países
+│       ├── logica/        # Cálculo, recomendaciones, comparaciones y simulador
+│       ├── hooks/         # useEstadisticas: pide los promedios a la API
 │       └── api.js         # Llamadas a /api
 ├── backend/
 │   ├── Dockerfile
 │   ├── package.json
 │   └── src/
 │       ├── server.js      # Punto de entrada de la API
-│       ├── db.js          # Pool de conexiones y consultas parametrizadas
-│       └── routes/        # Un archivo por grupo de rutas (salud, factores)
+│       ├── db.js          # Pool de conexiones, consultas parametrizadas y transacciones
+│       ├── validacion.js  # Reglas de POST /api/respuestas
+│       ├── calculo.js     # El mismo cálculo del navegador, para recalcular en el servidor
+│       ├── factoresEmision.js  # Lee los factores de la base para calcular
+│       ├── recalcular.js  # Herramienta: recalcula las respuestas guardadas
+│       └── routes/        # salud, factores, respuestas y estadisticas
 └── db/
-    └── init/              # 01_tablas.sql y 02_factores.sql
+    ├── init/              # 01_tablas.sql, 02_factores.sql y 03_usuario_api.sh
+    │                      # (se ejecutan solos la primera vez)
+    └── ejemplos/          # Datos FICTICIOS opcionales (se ejecutan a mano)
 ```
 
 ## Privacidad
@@ -157,7 +233,35 @@ docker compose up --build
 - Para el límite de envíos, la API conoce la IP solo en memoria durante un
   minuto; nunca se guarda en la base ni en los registros.
 - El estudiante decide si envía su resultado (botón "Enviar de forma anónima").
+- Las estadísticas solo muestran promedios de grupos con **5 respuestas o más**
+  (ver `GET /api/estadisticas`).
+- El simulador y la comparación con países se calculan en el navegador: no
+  envían nada a la API.
+- Para que una recarga no borre el avance, las respuestas se guardan en el
+  `sessionStorage` de la pestaña: no salen del navegador y se borran al cerrar
+  la pestaña (en una laptop compartida, la siguiente persona empieza en limpio).
+  "Empezar de nuevo" también las borra.
 - Las credenciales viven solo en `.env`, que está excluido del repositorio.
+
+## Seguridad
+
+- **Usuario de base con permisos mínimos.** La API no entra a PostgreSQL con el
+  administrador (que es superusuario), sino con `huella_api`, creado por
+  `db/init/03_usuario_api.sh`. Solo puede leer los factores y leer o agregar
+  respuestas: no puede modificarlas, borrarlas ni crear o borrar tablas.
+- **Los kg los calcula el servidor.** Al recibir una respuesta, la API vuelve a
+  calcular los kg con el detalle del cuestionario y los factores de la base
+  (`backend/src/calculo.js`, el mismo cálculo del navegador) y guarda su propio
+  resultado. Si no coincide con lo que vio la persona, rechaza el envío (`409`).
+  Así nadie puede meter cifras inventadas en las estadísticas con una petición
+  hecha a mano.
+- **Encabezados de seguridad en Nginx:** `Content-Security-Policy` (solo se
+  carga lo de este servidor), `X-Content-Type-Options`, `Referrer-Policy`
+  (los sitios de las fuentes citadas no saben de dónde vienes),
+  `X-Frame-Options` y `Permissions-Policy`.
+- `index.html` se sirve con `Cache-Control: no-cache`: después de reconstruir
+  la imagen nadie se queda con una versión vieja que deje la página en blanco.
+- Todas las consultas a la base son parametrizadas (sin inyección SQL).
 
 ## API
 
@@ -165,7 +269,11 @@ docker compose up --build
 |--------|---------------|-----------------------------------------------|
 | GET    | `/api/salud`  | Verifica que la API y la base respondan.      |
 | GET    | `/api/factores` | Devuelve los factores de emisión. `provisional: true` indica que el factor aún no tiene fuente oficial verificada (`fuente` vacía). |
-| POST   | `/api/respuestas` | Valida y guarda una respuesta anónima. Responde `201` si se guardó, `400` con la lista de errores si algún dato no es válido y `429` si se superan 10 envíos por minuto. |
+| POST   | `/api/respuestas` | Valida, recalcula los kg en el servidor y guarda una respuesta anónima. Responde `201` si se guardó, `400` con la lista de errores si algún dato no es válido, `409` si los kg enviados no coinciden con los que calcula el servidor y `429` si se superan 10 envíos por minuto. |
+| GET    | `/api/estadisticas` | Promedios anónimos de las respuestas, con filtros opcionales `carrera` y `semestre`. Responde `400` si un filtro no es válido. |
+
+Si la base de datos no responde, las rutas que la usan devuelven `503` con un
+mensaje en español.
 
 ### Cuerpo de `POST /api/respuestas`
 
@@ -184,6 +292,13 @@ permitidas, rechaza campos que no estén en la lista y comprueba que
 `total_kg` sea la suma de las categorías. Sus reglas deben coincidir con las
 del cuestionario (`frontend/src/datos/preguntas.js`).
 
+Después, el servidor recalcula los kg a partir de `detalle` con los factores de
+la base (`backend/src/calculo.js`). Si alguna categoría difiere en más de
+0.05 kg de lo que mandó el navegador, responde `409`; si coincide, guarda los
+valores calculados por el servidor. Las fórmulas y supuestos de
+`backend/src/calculo.js` deben coincidir con `frontend/src/logica/calculo.js` y
+`frontend/src/datos/supuestos.js`.
+
 Prueba rápida desde la terminal:
 
 ```bash
@@ -196,6 +311,53 @@ Ver las respuestas guardadas:
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, carrera, semestre, fecha, total_kg FROM respuestas"'
 ```
 
+### `GET /api/estadisticas`
+
+Filtros opcionales en la URL (vacíos o ausentes = todos):
+
+| Parámetro | Valores |
+|---|---|
+| `carrera` | Una de las 10 carreras del ITO, escrita igual que en la lista. |
+| `semestre` | Un entero del 1 al 12. |
+
+Ejemplo: `/api/estadisticas?carrera=Ingeniería%20Civil&semestre=5`
+
+```json
+{
+  "filtros": { "carrera": null, "semestre": 5 },
+  "minimo": 5,
+  "respuestas": 23,
+  "suficientes": true,
+  "promedioTotal": 2140.3,
+  "promedioPorCategoria": { "transporte": 610.2, "energia": 480.1, "alimentacion": 820.0, "consumo": 230.0 },
+  "promedioPorCarrera": [
+    { "carrera": "Ingeniería Civil", "respuestas": 8, "suficientes": true, "promedioTotal": 2301.5 },
+    { "carrera": "Ingeniería Química", "respuestas": 2, "suficientes": false, "promedioTotal": null }
+  ]
+}
+```
+
+- `respuestas`, `promedioTotal` y `promedioPorCategoria` corresponden al grupo
+  filtrado (carrera y semestre).
+- `promedioPorCarrera` lista las 10 carreras y **solo respeta el filtro de
+  semestre**, para poder comparar todas las carreras; la pantalla resalta la
+  carrera elegida. Van primero las que tienen promedio, de mayor a menor.
+- Las consultas son parametrizadas (`$1`, `$2`): los filtros nunca se pegan en
+  el texto SQL.
+
+**Regla del anonimato.** Si el grupo filtrado tiene menos de 5 respuestas, no
+se devuelve ningún promedio: `suficientes` es `false`, los promedios son `null`
+y se agrega un `mensaje`. El número de respuestas sí se devuelve (no es un
+promedio y sirve para saber cuántas faltan). Cada carrera de
+`promedioPorCarrera` sigue la misma regla.
+
+**Limitación conocida (aceptada por el equipo).** Alguien podría intentar
+deducir un grupo oculto **restando** promedios visibles; por ejemplo, el
+promedio general por el total de respuestas, menos lo de las carreras
+visibles, da la suma de las carreras ocultas. Si solo hay una respuesta
+oculta, quedaría expuesta. Se aceptó este riesgo porque los datos son de poca
+sensibilidad (kg de CO₂e por categoría, sin datos personales).
+
 ## Recomendaciones
 
 Se muestran 3 recomendaciones de la categoría que más pesa. El catálogo está
@@ -205,6 +367,73 @@ condición basada en las respuestas (por ejemplo, "solo si llega en auto" o
 `frontend/src/logica/recomendaciones.js` elige las que cumplen su condición,
 ordenadas por la actividad con más kg. Las distancias de referencia para
 caminar (3 km) y bici (8 km) están en `frontend/src/datos/supuestos.js`.
+
+Las recomendaciones no muestran cifras de ahorro: eso lo hace el simulador.
+
+## Simulador de escenarios
+
+Pestaña **Simulador** de resultados. Controles de hábitos (los deslizadores van
+de 0 al valor actual de la persona):
+
+| Categoría | Controles |
+|---|---|
+| Transporte | Días a pie o en bici; medio para los demás días |
+| Energía | kWh del recibo de luz; kilos de gas al mes (si usa gas) |
+| Alimentación | Frecuencia de carne de res; frecuencia de lácteos |
+| Consumo | Horas de dispositivos con internet; cada cuánto cambia de celular; prendas al año |
+
+- Se calcula **solo en el navegador**: arma una copia de las respuestas con
+  los cambios y la pasa por el mismo `calcularHuella()` de los resultados. No
+  hay fórmulas propias ni se hace ninguna petición a la API.
+- Las respuestas reales no cambian: el envío anónimo siempre manda el
+  resultado real, nunca el simulado.
+- Muestra la nueva huella, el ahorro total en kg y en %, y el ahorro de cada
+  control. Los controles que corresponden a las recomendaciones de la persona
+  aparecen primero, marcados con "Recomendado para ti".
+- Los controles están en `frontend/src/datos/simulador.js` y el cálculo en
+  `frontend/src/logica/simulador.js`.
+
+## Comparación con México y el mundo
+
+En la pestaña **Comparaciones** (y al final de Estadísticas) se compara la
+huella con las emisiones por persona de otros países. Las cifras están en
+`frontend/src/datos/referencias.js`, cada una con su fuente y año:
+
+| Referencia | t CO₂e por persona al año | Fuente |
+|---|---|---|
+| México | 5.83 (2022) | INECC, *Informe del Inventario Nacional de Emisiones de Gases y Compuestos de Efecto Invernadero 1990-2022* (2025) |
+| Estados Unidos | 17.53 (2025) | Comisión Europea (JRC), EDGAR: *GHG emissions of all world countries – 2026 Report* |
+| Unión Europea | 7.06 (2025) | EDGAR 2026 |
+| Promedio mundial | 6.62 (2025) | EDGAR 2026 |
+| Brasil | 5.93 (2025) | EDGAR 2026 |
+
+- Las dos fuentes miden lo mismo: todos los gases de efecto invernadero con
+  los potenciales del Quinto Informe del IPCC (AR5) y **sin** uso de suelo ni
+  bosques. El IPCC usó datos de EDGAR en su Sexto Informe.
+- Para México se usa la cifra oficial del INECC; EDGAR estima 5.08 t para
+  2025 (la diferencia viene de métodos distintos).
+- **Advertencia de método (se muestra en pantalla):** las cifras de cada país
+  incluyen todas sus emisiones (industria, electricidad, agricultura,
+  residuos...) divididas entre sus habitantes; la calculadora solo cuenta
+  cuatro categorías de la vida diaria. Por eso la comparación sirve como
+  referencia de escala, no como comparación exacta.
+- No depende de la API: se ve aunque el servidor no responda.
+
+## Qué ve el usuario si la API no responde
+
+| Situación | Lo que se muestra |
+|---|---|
+| La API o la base no responden al abrir la página | El pie dice "Sin conexión con el servidor". Se puede contestar el cuestionario igual. |
+| Al terminar el cuestionario | Se vuelve a intentar cargar los factores automáticamente (por si el servidor ya volvió). Si sigue sin responder: "No pudimos calcular tu resultado. El servidor no está disponible en este momento…" con botón **Reintentar**. Las respuestas no se pierden. |
+| No hay conexión a internet | "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." con **Reintentar**. |
+| Falla al enviar el resultado | "No pudimos guardar tu resultado. Inténtalo de nuevo en unos minutos." con **Reintentar**. Con demasiados envíos (429), un aviso neutral y el botón se reactiva en un minuto. |
+| Los factores cambiaron mientras contestaba (409) | "Los factores de emisión se actualizaron mientras contestabas. Recarga la página…", sin botón. Al recargar se conservan las respuestas y el resultado se recalcula con los factores nuevos. |
+| Estadísticas o comparación con el Tec | Un aviso con **Reintentar**; el resto de la pantalla sigue funcionando. |
+| Comparación con países y simulador | Siguen funcionando: no usan la API. |
+
+Si Nginx no puede conectar con la API responde `502` o `504` con una página
+HTML; el frontend lo detecta y muestra los mensajes de arriba en lugar del
+código técnico.
 
 ## Factores de emisión
 
@@ -216,3 +445,15 @@ cálculo que no son factores (por ejemplo, 32 semanas de clase al año) están e
 
 Después de modificar un factor en el SQL, reinicia la base desde cero
 (`docker compose down -v` y `docker compose up --build`).
+
+Si en cambio corriges un factor directamente en la base (con un `UPDATE` a
+`factores_emision`), las respuestas ya guardadas conservan los kg calculados
+con el valor anterior. Para recalcularlas con los factores actuales:
+
+```bash
+docker compose run --rm recalcular
+```
+
+Usa el mismo cálculo de la API, lo hace todo en una transacción (o se
+actualizan todas o ninguna) y no toca las respuestas ficticias. Al terminar
+dice cuántas respuestas revisó y cuántas cambiaron.

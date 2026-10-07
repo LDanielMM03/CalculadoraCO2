@@ -3,17 +3,23 @@
 // -----------------------------------------------------------------------------
 // Muestra las preguntas del paso actual. Al pulsar "Siguiente" se validan;
 // si hay errores, se muestran debajo de cada campo y el foco va al primero.
+// Al llegar a un paso nuevo, el foco pasa a su título (ver enfoque.js).
 // =============================================================================
 
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import { PASOS, preguntasVisibles, validar } from '../datos/preguntas';
+import { enfocarTitulo } from '../enfoque';
 import RielPasos from './RielPasos';
 import Pregunta from './campos/Pregunta';
 import Boton from './Boton';
 
-export default function Cuestionario({ paso, respuestas, alCambiar, alIrAPaso, alTerminar }) {
+/**
+ * @param {number} paso        Paso que se ve (índice en PASOS)
+ * @param {number} alcanzable  Primer paso con preguntas sin contestar (hasta ahí se puede saltar)
+ */
+export default function Cuestionario({ paso, alcanzable, respuestas, alCambiar, alIrAPaso, alTerminar }) {
   const reducir = useReducedMotion();
   const [errores, setErrores] = useState({});
   const pasoActual = PASOS[paso];
@@ -52,7 +58,7 @@ export default function Cuestionario({ paso, respuestas, alCambiar, alIrAPaso, a
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
-      <RielPasos pasos={PASOS} actual={paso} alIrAPaso={irA} />
+      <RielPasos pasos={PASOS} actual={paso} alcanzable={alcanzable} alIrAPaso={irA} />
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.form
@@ -63,9 +69,11 @@ export default function Cuestionario({ paso, respuestas, alCambiar, alIrAPaso, a
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-8 rounded-xl bg-superficie p-5 shadow-[0_12px_32px_-18px_rgb(27_67_50/0.3)] sm:p-8"
+          className="mt-8 rounded-xl bg-superficie p-5 shadow-apoyo sm:p-8"
         >
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{pasoActual.titulo}</h1>
+          <h1 ref={enfocarTitulo} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
+            {pasoActual.titulo}
+          </h1>
           <p className="mt-1.5 text-texto-2">{pasoActual.descripcion}</p>
 
           <div className="mt-8 space-y-9">

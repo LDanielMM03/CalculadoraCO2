@@ -43,9 +43,39 @@ function consulta(texto, parametros = []) {
   return pool.query(texto, parametros);
 }
 
+/**
+ * Ejecuta varias consultas como una sola TRANSACCIÓN: o se aplican todas o
+ * ninguna. Todas deben usar la misma conexión, por eso se toma una del pool y
+ * se le pasa a "trabajo" su propia función de consulta.
+ *
+ * Ejemplo:
+ *   await transaccion(async (consultar) => {
+ *     await consultar('UPDATE ...', [...]);
+ *     await consultar('UPDATE ...', [...]);
+ *   });
+ *
+ * @param {(consultar: Function) => Promise<T>} trabajo
+ * @returns {Promise<T>}
+ * @template T
+ */
+async function transaccion(trabajo) {
+  const cliente = await pool.connect();
+  try {
+    await cliente.query('BEGIN');
+    const resultado = await trabajo((texto, parametros = []) => cliente.query(texto, parametros));
+    await cliente.query('COMMIT');
+    return resultado;
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
+  } finally {
+    cliente.release(); // Devuelve la conexión al pool
+  }
+}
+
 /** Cierra todas las conexiones del pool (se usa al apagar el servidor). */
 function cerrar() {
   return pool.end();
 }
 
-module.exports = { consulta, cerrar };
+module.exports = { consulta, transaccion, cerrar };

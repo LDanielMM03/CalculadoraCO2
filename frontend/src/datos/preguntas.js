@@ -202,6 +202,21 @@ export function preguntasVisibles(paso, respuestas) {
   return paso.preguntas.filter((p) => !p.mostrarSi || p.mostrarSi(respuestas));
 }
 
+/** true si todas las preguntas visibles de un paso tienen una respuesta válida. */
+export function pasoCompleto(paso, respuestas) {
+  return preguntasVisibles(paso, respuestas).every((pregunta) => validar(pregunta, respuestas[pregunta.id]) === null);
+}
+
+/**
+ * Índice del primer paso al que le faltan respuestas, o PASOS.length si ya
+ * está todo contestado. Es el paso más lejano al que se puede ir: el riel
+ * permite saltar hasta ahí y nunca se llega a resultados con preguntas vacías.
+ */
+export function primerPasoIncompleto(respuestas) {
+  const indice = PASOS.findIndex((paso) => !pasoCompleto(paso, respuestas));
+  return indice === -1 ? PASOS.length : indice;
+}
+
 /**
  * Revisa una respuesta. Devuelve un mensaje de error en español o null si es
  * válida. Los mensajes dicen el problema y cómo corregirlo.

@@ -4,14 +4,25 @@
 // Valida y guarda una respuesta ANÓNIMA. Solo se guardan la carrera, el
 // semestre, los kg por categoría, el total y el detalle del cuestionario.
 // La fecha (solo el día) la pone la base de datos.
+//
+// Los kg NO se toman de la petición: el servidor los vuelve a calcular con el
+// detalle y los factores de la base (calculo.js). Si no coinciden con los que
+// vio la persona en su pantalla, el envío se rechaza (409) en vez de guardar
+// un número distinto al que se le mostró.
 // =============================================================================
 
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { consulta } = require('../db');
 const { validarRespuesta } = require('../validacion');
+const { kgParaGuardar, CATEGORIAS } = require('../calculo');
+const { leerFactores } = require('../factoresEmision');
 
 const router = express.Router();
+
+// Diferencia permitida entre los kg del navegador y los del servidor, por
+// categoría (los dos redondean a 2 decimales; esto solo cubre el redondeo).
+const TOLERANCIA_KG = 0.05;
 
 // ---------------------------------------------------------------------------
 // Límite de peticiones: máximo 10 envíos por minuto desde la misma IP.
@@ -33,24 +44,30 @@ router.post('/', limiteEnvios, express.json({ limit: '10kb' }), async (req, res)
     return res.status(400).json({ error: 'La respuesta no es válida.', errores });
   }
 
-  const { carrera, semestre, kg, total_kg: totalKg, detalle } = req.body;
+  const { carrera, semestre, kg: kgNavegador, detalle } = req.body;
 
   try {
-    // Consulta parametrizada: los valores viajan aparte del texto SQL ($1...$8).
+    // 1. El servidor calcula los kg con los factores actuales de la base.
+    const factores = await leerFactores();
+    const { kg, total } = kgParaGuardar(detalle, factores);
+
+    // 2. Deben coincidir con los que calculó el navegador. Si no, o la petición
+    //    se hizo a mano con cifras inventadas, o los factores cambiaron
+    //    mientras la persona contestaba: en ambos casos no se guarda.
+    const difiere = CATEGORIAS.some((c) => Math.abs(kg[c] - kgNavegador[c]) > TOLERANCIA_KG);
+    if (difiere) {
+      return res.status(409).json({
+        error: 'Tu resultado no coincide con los factores de emisión actuales. Recarga la página y vuelve a enviarlo.',
+      });
+    }
+
+    // 3. Se guarda el cálculo del servidor. Consulta parametrizada: los
+    //    valores viajan aparte del texto SQL ($1...$8).
     await consulta(
       `INSERT INTO respuestas
          (carrera, semestre, transporte_kg, energia_kg, alimentacion_kg, consumo_kg, total_kg, detalle)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
-      [
-        carrera,
-        semestre,
-        kg.transporte,
-        kg.energia,
-        kg.alimentacion,
-        kg.consumo,
-        totalKg,
-        JSON.stringify(detalle),
-      ]
+      [carrera, semestre, kg.transporte, kg.energia, kg.alimentacion, kg.consumo, total, JSON.stringify(detalle)]
     );
 
     // No se devuelve el id para no dar un dato que permita rastrear el envío.

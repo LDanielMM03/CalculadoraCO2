@@ -2,8 +2,9 @@
    index.css - Estilos globales y tokens de diseño
    -----------------------------------------------------------------------------
    Tailwind v4 genera las clases utilitarias. Aquí definimos:
-   1. La rampa de 11 verdes (único vocabulario tonal de la app).
-   2. Tokens semánticos (fondo, texto, primario...) para modo claro y oscuro.
+   1. La rampa de 11 verdes del equipo (marca, acciones y selección).
+   2. Tokens semánticos (fondo, texto, primario...) para modo claro y oscuro,
+      con la paleta "Grafito y escala".
    3. Detalles del navegador: selección, foco, cursor de texto, scrollbars.
    4. La greca escalonada, usada como borde del tapete.
    ============================================================================= */
@@ -33,6 +34,11 @@
   /* Curvas de animación: salida fuerte para entradas y respuestas de la UI. */
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimiento: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* "Apoyo ambiental": la única sombra de la app (clase shadow-apoyo), teñida
+     del grafito del texto y solo bajo los paneles protagonistas (tapete de
+     inicio y panel del cuestionario). */
+  --shadow-apoyo: 0 12px 32px -16px rgb(28 32 36 / 0.28);
 }
 
 /* ---------------------------------------------------------------------------
@@ -62,63 +68,86 @@
   --color-sobre-franja-2: var(--sobre-franja-2);
   --color-sobre-franja-3: var(--sobre-franja-3);
   --color-sobre-franja-4: var(--sobre-franja-4);
+  --color-tu: var(--tu);
+  --color-referencia: var(--referencia);
 }
+
+/* Paleta "Grafito y escala":
+   - Neutros grafito (sin tinte) para fondos, textos secundarios y bordes, así
+     los datos y las acciones resaltan en ambos modos.
+   - El verde del equipo (#1B4332) se queda en la barra superior, el botón
+     principal, la opción elegida y el paso activo.
+   - Las franjas del tapete son una escala de varios tonos, ordenada por peso:
+     azul petróleo → verde azulado → verde → lima. Cada franja contrasta al
+     menos 3:1 con el fondo y con los paneles.
+   - "tu" y "referencia" pintan las comparaciones: lo propio en verde y el
+     promedio o los países en grafito.
+   Todos los pares de texto cumplen WCAG AA (4.5:1) en claro y en oscuro. */
 
 /* Modo claro (predeterminado): pensado para el celular a la luz del día
    y para el proyector del salón. */
 :root {
-  --fondo: #f1f8f3;          /* verde-50 */
-  --superficie: #fbfdfb;
-  --barra: #1b4332;          /* verde-800 */
-  --sobre-barra: #f1f8f3;
-  --texto: #212529;          /* neutro del equipo */
-  --texto-2: #2d6a4f;        /* verde-700: texto secundario teñido, no gris */
-  --divisor: #b7e4c7;        /* verde-200 */
-  --control: #40916c;        /* verde-600: borde de campos (contraste 3:1) */
+  --fondo: #f5f7f9;
+  --superficie: #ffffff;
+  --barra: #1b4332;          /* verde-800: el verde del equipo */
+  --sobre-barra: #f4f6f8;
+  --texto: #1c2024;          /* grafito casi negro */
+  --texto-2: #575e67;        /* grafito medio: texto secundario (6.1:1) */
+  --divisor: #d6d9de;
+  --control: #7a8188;        /* borde de campos y opciones (3:1 o más) */
   --primario: #1b4332;
   --primario-hover: #2d6a4f;
-  --sobre-primario: #f1f8f3;
-  --activo: #52b788;         /* verde-500: reservado SOLO para el paso activo */
-  --seleccion: #d8f3dc;      /* verde-100: opción elegida */
+  --sobre-primario: #f4f6f8;
+  --activo: #2c965d;         /* reservado SOLO para el paso activo */
+  --seleccion: #daf3e1;      /* opción elegida: verde muy claro */
   --error: #b42318;
   /* Franjas del tapete, de la categoría que más pesa a la que menos. */
-  --franja-1: #1b4332;
-  --franja-2: #40916c;
-  --franja-3: #74c69d;
-  --franja-4: #b7e4c7;
+  --franja-1: #0d3b5c;       /* azul petróleo */
+  --franja-2: #00656e;       /* verde azulado */
+  --franja-3: #1c7f55;       /* verde */
+  --franja-4: #729a31;       /* lima */
   /* Texto legible sobre cada franja (contraste AA). */
-  --sobre-franja-1: #f1f8f3;
-  --sobre-franja-2: #081c15;
-  --sobre-franja-3: #081c15;
-  --sobre-franja-4: #081c15;
+  --sobre-franja-1: #f5f7f9;
+  --sobre-franja-2: #f5f7f9;
+  --sobre-franja-3: #f5f7f9;
+  --sobre-franja-4: #1c2024;
+  /* Comparaciones: lo propio contra un promedio o un país. */
+  --tu: #1b4332;
+  --referencia: #80878e;
   color-scheme: light;
 }
 
-/* Modo oscuro: sigue la configuración del dispositivo. */
+/* Modo oscuro: sigue la configuración del dispositivo. No es el modo claro
+   invertido: el fondo es grafito casi negro, los paneles un escalón más
+   claros y la barra conserva el verde del equipo para separarse del fondo. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #081c15;        /* verde-950 */
-    --superficie: #0d261c;
-    --barra: #10301f;        /* verde-900 */
-    --sobre-barra: #d8f3dc;
-    --texto: #e7f3ea;
-    --texto-2: #95d5b2;      /* verde-300 */
-    --divisor: #1b4332;
-    --control: #74c69d;      /* verde-400 */
-    --primario: #95d5b2;
-    --primario-hover: #b7e4c7;
-    --sobre-primario: #081c15;
-    --activo: #52b788;
-    --seleccion: #1b4332;
-    --error: #fda29b;
-    --franja-1: #d8f3dc;
-    --franja-2: #95d5b2;
-    --franja-3: #52b788;
-    --franja-4: #2d6a4f;
-    --sobre-franja-1: #081c15;
-    --sobre-franja-2: #081c15;
-    --sobre-franja-3: #081c15;
-    --sobre-franja-4: #e7f3ea;
+    --fondo: #0c0f11;
+    --superficie: #1c2023;
+    --barra: #1b4332;
+    --sobre-barra: #eef1f4;
+    --texto: #e8ebef;
+    --texto-2: #afb5bc;
+    --divisor: #3c4045;
+    --control: #80878e;
+    --primario: #95d5b2;     /* verde-300 */
+    --primario-hover: #b9e4c6;
+    --sobre-primario: #10241a;
+    --activo: #52b788;       /* verde-500 */
+    --seleccion: #1c3726;
+    --error: #ff9b8f;
+    /* En oscuro la escala se invierte: la categoría que más pesa es la más
+       clara, la de mayor contraste contra el fondo. */
+    --franja-1: #e4eb6c;     /* lima claro */
+    --franja-2: #72d48a;     /* verde */
+    --franja-3: #39abab;     /* verde azulado */
+    --franja-4: #4b89bb;     /* azul */
+    --sobre-franja-1: #0c0f11;
+    --sobre-franja-2: #0c0f11;
+    --sobre-franja-3: #0c0f11;
+    --sobre-franja-4: #0c0f11;
+    --tu: #95d5b2;
+    --referencia: #7a8188;
     color-scheme: dark;
   }
 }
@@ -132,6 +161,11 @@
     color: var(--texto);
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--control) transparent;
+    /* Al llevar el foco a un elemento (Tab o un error), el navegador lo deja
+       fuera de las barras fijas: la fila de pestañas de resultados (arriba)
+       y el resumen del simulador en el celular (abajo). */
+    scroll-padding-top: 4rem;
+    scroll-padding-bottom: 6rem;
   }
 
   body {
@@ -197,5 +231,95 @@
 @media (prefers-reduced-motion: reduce) {
   .presionable:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   5. Deslizador del simulador: el <input type="range"> nativo con los colores
+   del proyecto (sin grises). La parte llena usa el verde primario y la vacía
+   el verde de los divisores; --lleno (en %) lo calcula el componente.
+   --------------------------------------------------------------------------- */
+.deslizador {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+
+.deslizador::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--primario) var(--lleno, 0%), var(--divisor) var(--lleno, 0%));
+}
+
+.deslizador::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--divisor);
+}
+
+.deslizador::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--primario);
+}
+
+/* La perilla lleva un anillo del color del fondo para separarse de la barra. */
+.deslizador::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--primario);
+  border: 3px solid var(--fondo);
+  transition: transform 160ms var(--ease-salida);
+}
+
+.deslizador::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primario);
+  border: 3px solid var(--fondo);
+  transition: transform 160ms var(--ease-salida);
+}
+
+/* Al arrastrar, la perilla crece un poco para confirmar que se tomó. */
+.deslizador:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.deslizador:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+/* Reglas separadas: un navegador descarta la regla completa si no reconoce
+   el selector del otro (-webkit- en Firefox, -moz- en Chrome). */
+@media (prefers-reduced-motion: reduce) {
+  .deslizador:active::-webkit-slider-thumb {
+    transform: none;
+  }
+  .deslizador:active::-moz-range-thumb {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   6. Pestañas de resultados: al cambiar de pestaña, el contenido aparece con
+   un desvanecimiento breve (la animación se reinicia cada vez que el panel
+   deja de estar oculto).
+   --------------------------------------------------------------------------- */
+.panel-pestana:not([hidden]) {
+  animation: aparecer-panel 150ms var(--ease-salida);
+}
+
+@keyframes aparecer-panel {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-pestana:not([hidden]) {
+    animation: none;
   }
 }

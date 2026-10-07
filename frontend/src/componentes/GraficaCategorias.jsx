@@ -17,6 +17,28 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 // Lee una variable CSS (por ejemplo --franja-1) del documento.
 const leerToken = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 
+// Espacio a la derecha de la barra más larga para escribir su valor.
+const ESPACIO_VALOR = 72;
+
+// "Plugin" de Chart.js: escribe los kg al final de cada barra. Así el valor se
+// lee sin pasar el mouse (en el celular no hay) y sin depender de qué tan
+// claro es el verde de la barra.
+const valoresAlFinal = {
+  id: 'valoresAlFinal',
+  afterDatasetsDraw(grafica) {
+    const { ctx } = grafica;
+    const valores = grafica.data.datasets[0].data;
+    ctx.save();
+    ctx.font = `500 12px ${Chart.defaults.font.family}`;
+    ctx.fillStyle = leerToken('--texto');
+    ctx.textBaseline = 'middle';
+    grafica.getDatasetMeta(0).data.forEach((barra, i) => {
+      ctx.fillText(`${formatearKg(valores[i])} kg`, barra.x + 6, barra.y);
+    });
+    ctx.restore();
+  },
+};
+
 /**
  * @param {Array<{nombre, categoria, kg}>} actividades  De mayor a menor
  * @param {Array<{categoria}>} ordenCategorias  Categorías de mayor a menor (define el color)
@@ -41,9 +63,11 @@ export default function GraficaCategorias({ actividades, ordenCategorias }) {
             },
           ],
         },
+        plugins: [valoresAlFinal],
         options: {
           indexAxis: 'y', // Barras horizontales
           maintainAspectRatio: false,
+          layout: { padding: { right: ESPACIO_VALOR } },
           animation: reducir ? false : { duration: 500, easing: 'easeOutQuart' },
           plugins: {
             legend: { display: false },
