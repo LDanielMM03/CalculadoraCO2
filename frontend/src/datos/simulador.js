@@ -10,6 +10,9 @@
 //   categoria   transporte | energia | alimentacion | consumo
 //   actividad   la actividad del desglose que cambia (traslado, luz, res...);
 //               sirve para mostrar su ahorro y para enlazar recomendaciones
+//   ahorroDe    (opcional) actividades cuyo cambio JUNTO se muestra como
+//               ahorro; si no está, solo la de "actividad"
+//   prefijoAhorro (opcional) texto antes del ahorro, para aclarar de qué es
 //   tipo        'deslizador' (número) | 'segmentos' (botones) | 'seleccion' (lista)
 //   inicial(r)  valor de partida según las respuestas de la persona
 //   mostrarSi   (opcional) condición para mostrar el control
@@ -26,6 +29,11 @@ const opcionesDe = (id) => PASOS.flatMap((paso) => paso.preguntas).find((p) => p
 const motorizado = (r) => r.medio !== 'a_pie_bici';
 const usaGas = (r) => r.tipoGas && r.tipoGas !== 'ninguno';
 const numero = (valor) => Number(valor) || 0;
+
+// Actividades de las comidas principales: las tres carnes y las comidas de
+// plantas que ocupan su lugar (ver logica/calculo.js).
+const COMIDAS_PRINCIPALES = ['res', 'cerdo', 'pollo', 'vegetal'];
+const PREFIJO_CARNES = 'Res, cerdo y pollo';
 
 export const CONTROLES = [
   // ===== Transporte ==========================================================
@@ -84,14 +92,53 @@ export const CONTROLES = [
   },
 
   // ===== Alimentación ==========================================================
+  // Las tres carnes comparten las comidas principales de la semana: si bajas
+  // una, esas comidas pasan a contarse como comidas de plantas. Por eso su
+  // ahorro se muestra junto, una sola vez, y ya descuenta las comidas de
+  // plantas que las reemplazan (mostrar solo la barra de la carne exageraría
+  // el ahorro).
   {
     id: 'res',
     categoria: 'alimentacion',
     actividad: 'res',
+    ahorroDe: COMIDAS_PRINCIPALES,
+    prefijoAhorro: PREFIJO_CARNES,
     tipo: 'segmentos',
     etiqueta: 'Carne de res',
     opciones: opcionesDe('res'),
     inicial: (r) => r.res,
+  },
+  {
+    id: 'cerdo',
+    categoria: 'alimentacion',
+    actividad: 'cerdo',
+    ahorroDe: COMIDAS_PRINCIPALES,
+    prefijoAhorro: PREFIJO_CARNES,
+    tipo: 'segmentos',
+    etiqueta: 'Carne de cerdo',
+    opciones: opcionesDe('cerdo'),
+    inicial: (r) => r.cerdo,
+  },
+  {
+    id: 'pollo',
+    categoria: 'alimentacion',
+    actividad: 'pollo',
+    ahorroDe: COMIDAS_PRINCIPALES,
+    prefijoAhorro: PREFIJO_CARNES,
+    tipo: 'segmentos',
+    etiqueta: 'Pollo',
+    opciones: opcionesDe('pollo'),
+    inicial: (r) => r.pollo,
+  },
+  // El huevo y los lácteos se suman aparte: cada uno muestra su propio ahorro.
+  {
+    id: 'huevo',
+    categoria: 'alimentacion',
+    actividad: 'huevo',
+    tipo: 'segmentos',
+    etiqueta: 'Huevo',
+    opciones: opcionesDe('huevo'),
+    inicial: (r) => r.huevo,
   },
   {
     id: 'lacteos',

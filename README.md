@@ -95,7 +95,7 @@ API y la base de datos responden, o "Sin conexión con el servidor" si no.
 | Pantalla | Qué muestra |
 |---|---|
 | **Inicio** | La pregunta principal, el botón "Empezar" y un tapete de ejemplo (datos ficticios rotulados). Si ya hay respuestas en la pestaña, muestra "Continuar donde te quedaste" y "Empezar de nuevo". |
-| **Cuestionario** | 5 pasos (Transporte, Energía, Alimentación, Consumo y Tus datos) con 15 preguntas y validación en cada paso. |
+| **Cuestionario** | 5 pasos (Transporte, Energía, Alimentación, Consumo y Tus datos) con 16 preguntas y validación en cada paso. |
 | **Resultados** | Arriba, el total anual. Debajo, cuatro pestañas (ver abajo). Al final, en todas las pestañas, el envío anónimo y los botones "Revisar respuestas" y "Empezar de nuevo". |
 | **Estadísticas** | Promedios anónimos del Tec con filtros por carrera y semestre: promedio total, tapete por categoría, barras por carrera y comparación con otros países. |
 
@@ -106,7 +106,7 @@ Pestañas de **Resultados**:
 | **Tu huella** | El tapete por categoría, la categoría que más pesa con 3 recomendaciones y la gráfica de kg por actividad. |
 | **Comparaciones** | Tu huella frente al promedio del Tec (total y por categoría) y frente a México y otros países. |
 | **Simulador** | "¿Y si cambias algo?": controles de hábitos que muestran al instante la nueva huella y el ahorro. |
-| **Cómo se calculó** | La fórmula, los supuestos y cada factor de emisión con su fuente (o marcado como provisional). |
+| **Cómo se calculó** | La fórmula, los supuestos, cómo se cuenta la alimentación (con las comidas de la persona) y cada factor de emisión con su fuente (o marcado como provisional). |
 
 Navegación:
 
@@ -180,6 +180,10 @@ respuestas a propósito, para ver la regla del anonimato.
   pueden borrar sin tocar las respuestas reales.
 - Se puede ejecutar varias veces: primero borra las ficticias anteriores. Los
   valores son fijos, así que los promedios siempre salen iguales.
+- Se guardan con la versión vigente del método de cálculo (ver
+  [Versión del método de cálculo](#versión-del-método-de-cálculo)); si tienes
+  ficticias cargadas antes de la versión 2, vuelve a ejecutar el script para
+  que aparezcan en las estadísticas.
 
 ```bash
 # Cargar los datos ficticios
@@ -222,6 +226,7 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < d
 └── db/
     ├── init/              # 01_tablas.sql, 02_factores.sql y 03_usuario_api.sh
     │                      # (se ejecutan solos la primera vez)
+    ├── migraciones/       # Cambios para una base que ya existe (se ejecutan a mano)
     └── ejemplos/          # Datos FICTICIOS opcionales (se ejecutan a mano)
 ```
 
@@ -295,7 +300,8 @@ del cuestionario (`frontend/src/datos/preguntas.js`).
 Después, el servidor recalcula los kg a partir de `detalle` con los factores de
 la base (`backend/src/calculo.js`). Si alguna categoría difiere en más de
 0.05 kg de lo que mandó el navegador, responde `409`; si coincide, guarda los
-valores calculados por el servidor. Las fórmulas y supuestos de
+valores calculados por el servidor junto con la versión del método de cálculo
+(`version_calculo`). Las fórmulas y supuestos de
 `backend/src/calculo.js` deben coincidir con `frontend/src/logica/calculo.js` y
 `frontend/src/datos/supuestos.js`.
 
@@ -342,6 +348,9 @@ Ejemplo: `/api/estadisticas?carrera=Ingeniería%20Civil&semestre=5`
 - `promedioPorCarrera` lista las 10 carreras y **solo respeta el filtro de
   semestre**, para poder comparar todas las carreras; la pantalla resalta la
   carrera elegida. Van primero las que tienen promedio, de mayor a menor.
+- Solo cuentan las respuestas calculadas con la **versión vigente** del método
+  (ver [Versión del método de cálculo](#versión-del-método-de-cálculo)); las
+  de versiones anteriores no entran en ningún promedio ni conteo.
 - Las consultas son parametrizadas (`$1`, `$2`): los filtros nunca se pegan en
   el texto SQL.
 
@@ -379,7 +388,7 @@ de 0 al valor actual de la persona):
 |---|---|
 | Transporte | Días a pie o en bici; medio para los demás días |
 | Energía | kWh del recibo de luz; kilos de gas al mes (si usa gas) |
-| Alimentación | Frecuencia de carne de res; frecuencia de lácteos |
+| Alimentación | Frecuencia de res, cerdo y pollo (su ahorro se muestra junto, ya descontando las comidas de plantas que las reemplazan); frecuencia de huevo; frecuencia de lácteos |
 | Consumo | Horas de dispositivos con internet; cada cuánto cambia de celular; prendas al año |
 
 - Se calcula **solo en el navegador**: arma una copia de las respuestas con
@@ -455,5 +464,79 @@ docker compose run --rm recalcular
 ```
 
 Usa el mismo cálculo de la API, lo hace todo en una transacción (o se
-actualizan todas o ninguna) y no toca las respuestas ficticias. Al terminar
-dice cuántas respuestas revisó y cuántas cambiaron.
+actualizan todas o ninguna) y no toca las respuestas ficticias ni las de
+versiones anteriores del método. Al terminar dice cuántas respuestas revisó y
+cuántas cambiaron.
+
+### Cómo se calcula la alimentación
+
+Modelo de sustitución (`frontend/src/logica/calculo.js`, igual en
+`backend/src/calculo.js`):
+
+```
+Comidas con carne:   D = res + cerdo + pollo          (porciones por semana)
+Comidas de plantas:  P = máx(0, 14 − D)
+
+Alimentación anual = 52 × (res·F_res + cerdo·F_cerdo + pollo·F_pollo + P·F_plantas)
+                   + 52 × (huevo·F_huevo + lácteos·F_lácteos)
+                   + base anual del resto de la dieta
+```
+
+- Se cuentan **14 comidas principales** a la semana (comida y cena). Las que
+  llevan res, cerdo o pollo usan el factor de esa carne; las demás se cuentan
+  como comidas a base de plantas. Por eso comer menos carne **siempre** baja
+  la huella: cada comida que deja de llevar carne pasa a contarse como comida
+  de plantas, que emite menos que cualquier carne.
+- Si la carne declarada pasa de 14 comidas, se cuenta tal como se declaró y
+  no queda ninguna comida de plantas (no se recorta nada; un ajuste
+  proporcional haría que bajar el pollo subiera la huella).
+- El huevo y los lácteos se suman aparte porque acompañan a las comidas en
+  lugar de reemplazarlas.
+- La base anual (`base_dieta_anual`) cubre lo que el cuestionario no pregunta:
+  tortilla y cereales, bebidas, dulces, fruta y alimentos procesados. Es la
+  misma para todas las personas.
+- Los factores de alimentación son provisionales; en `db/init/02_factores.sql`
+  está de dónde sale cada valor nuevo para que el equipo lo verifique.
+
+## Versión del método de cálculo
+
+Cada respuesta guardada lleva la columna `version_calculo`: con qué versión del
+método se calcularon sus kg. La versión vigente es `VERSION_CALCULO` en
+`backend/src/calculo.js`.
+
+| Versión | Qué cambió |
+|---|---|
+| 1 | Método original: alimentación = res + pollo + lácteos + comidas de plantas (sumadas aparte). |
+| 2 | Alimentación con modelo de sustitución, preguntas de cerdo y huevo, base anual de la dieta; se quitó la pregunta de comidas a base de plantas. |
+
+- Las **estadísticas solo promedian la versión vigente**. Las respuestas de
+  versiones anteriores se conservan en la base como historial, pero sus kg no
+  son comparables con los actuales.
+- `recalcular` solo procesa la versión vigente: las respuestas de la versión 1
+  no tienen cerdo ni huevo, y recalcularlas obligaría a inventar respuestas.
+- Si en el futuro cambian las fórmulas o las preguntas, se sube
+  `VERSION_CALCULO`. Si solo cambia el valor de un factor, no hace falta: basta
+  con `recalcular`.
+
+## Migraciones
+
+Los scripts de `db/init/` solo se ejecutan cuando la base es nueva. Para
+actualizar una base que **ya tiene datos** sin borrarlos, se usan los scripts
+de `db/migraciones/`. Cada uno se ejecuta **una vez**, en una transacción, y
+se puede repetir sin efecto extra.
+
+Para pasar al método de cálculo versión 2 (en este orden):
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/migraciones/001_alimentacion_v2.sql
+```
+
+```bash
+docker compose up --build -d
+```
+
+La migración agrega la columna `version_calculo` (las respuestas existentes
+quedan con 1) y los factores de cerdo, huevo y base anual. No borra ninguna
+respuesta ni cambia ningún kg guardado. Al terminar muestra cuántas respuestas
+hay de cada versión. Una base creada desde cero (`docker compose down -v`) no
+la necesita.

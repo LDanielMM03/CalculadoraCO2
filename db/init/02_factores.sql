@@ -46,12 +46,43 @@ INSERT INTO factores_emision (categoria, clave, valor, unidad, fuente, anio) VAL
  'IPCC 2006, Vol. 2, Cap. 2 Tabla 2.5 y Cap. 1 Tabla 1.2 (residencial); GWP del AR5', 2006),
 
 -- -----------------------------------------------------------------------------
--- ALIMENTACIÓN (kg CO2e por porción consumida)
+-- ALIMENTACIÓN
+-- Modelo de sustitución (ver frontend/src/logica/calculo.js): se cuentan 14
+-- comidas principales a la semana; las que llevan res, cerdo o pollo usan el
+-- factor de esa carne y las demás el de "comida a base de plantas". El huevo
+-- y los lácteos se suman aparte, y el resto de la dieta es una base anual.
+--
+-- Todos son PROVISIONALES (fuente vacía): no hay factores de SEMARNAT, INECC
+-- o IPCC por porción de alimento. Los tres nuevos (cerdo, huevo y base) se
+-- estimaron así, para que el equipo pueda verificarlos:
+--   cerdo_porcion: porción de 150 g x 12.31 kg CO2e/kg de carne de cerdo
+--     (Poore y Nemecek 2018, Science 360: 987-992; media publicada por Our
+--     World in Data). Es la misma porción que implica pollo_porcion
+--     (0.15 kg x 9.87 kg CO2e/kg de pollo = 1.48).
+--   huevo_porcion: porción de 2 huevos (unos 100 g) x 4.67 kg CO2e/kg
+--     (misma fuente).
+--   base_dieta_anual: López-Olmedo et al. 2022, "Greenhouse Gas Emissions
+--     Associated With the Mexican Diet", Frontiers in Nutrition 9 (datos de
+--     ENSANUT 2018), Tabla 1. Suma de los grupos que el cuestionario no
+--     pregunta, en kg CO2e por persona al día:
+--       tortillas 0.08 + granos y tubérculos 0.08 + bebidas 0.41
+--       + botanas, dulces y postres 0.22 + carnes procesadas 0.11
+--       + fruta 0.11 + misceláneos 0.05 = 1.06 kg/día x 365 = 386.9 kg/año
+--     Quedan fuera las carnes, el huevo, los lácteos, las verduras y las
+--     leguminosas (ya se preguntan o son las comidas de plantas) y los
+--     platillos mixtos (productos de maíz, sopas y cremas, comida rápida),
+--     cuya emisión viene sobre todo de la carne y el queso que ya se cuentan.
 -- -----------------------------------------------------------------------------
-('alimentacion', 'res_porcion',     7.000000, 'kg CO2e/porción', NULL, NULL),
-('alimentacion', 'pollo_porcion',   1.500000, 'kg CO2e/porción', NULL, NULL),
-('alimentacion', 'lacteos_porcion', 0.800000, 'kg CO2e/porción', NULL, NULL),
-('alimentacion', 'vegetal_porcion', 0.400000, 'kg CO2e/porción', NULL, NULL),
+('alimentacion', 'res_porcion',      7.000000,   'kg CO2e/porción',     NULL, NULL),
+('alimentacion', 'cerdo_porcion',    1.850000,   'kg CO2e/porción',     NULL, NULL),
+('alimentacion', 'pollo_porcion',    1.500000,   'kg CO2e/porción',     NULL, NULL),
+-- Comida principal a base de plantas: frijol, lenteja o verdura como centro
+-- del plato (la tortilla y el arroz están en la base anual).
+('alimentacion', 'vegetal_porcion',  0.400000,   'kg CO2e/porción',     NULL, NULL),
+('alimentacion', 'huevo_porcion',    0.470000,   'kg CO2e/porción',     NULL, NULL),
+('alimentacion', 'lacteos_porcion',  0.800000,   'kg CO2e/porción',     NULL, NULL),
+-- Base fija por el resto de la dieta: la misma para todas las personas.
+('alimentacion', 'base_dieta_anual', 386.900000, 'kg CO2e/persona-año', NULL, NULL),
 
 -- -----------------------------------------------------------------------------
 -- CONSUMO

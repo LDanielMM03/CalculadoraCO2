@@ -1,5 +1,5 @@
 // =============================================================================
-// Deslizador.jsx - Control deslizante del simulador
+// Deslizador.jsx - Control deslizante del simulador (estilo EcoTrack Stitch)
 // -----------------------------------------------------------------------------
 // Usa el <input type="range"> nativo: funciona con teclado (flechas, Inicio,
 // Fin) y con lectores de pantalla. Sus colores están en index.css (clase
@@ -21,22 +21,41 @@ const formato = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
  * @param {React.ReactNode} insignia  Etiqueta opcional junto al título
  * @param {React.ReactNode} nota      Texto opcional debajo (por ejemplo, el ahorro)
  */
-export default function Deslizador({ id, etiqueta, valor, min, max, paso, unidad, referencia, alCambiar, insignia, nota }) {
+export default function Deslizador({
+  id,
+  etiqueta,
+  valor,
+  min,
+  max,
+  paso,
+  unidad,
+  referencia,
+  alCambiar,
+  insignia,
+  nota,
+}) {
   const texto = `${formato.format(valor)} ${unidad(valor)}`;
   const lleno = max > min ? ((valor - min) / (max - min)) * 100 : 0;
+
   return (
     <div>
-      {/* Etiqueta y valor siempre en la misma fila: la etiqueta se parte en
-          renglones si hace falta y el valor nunca se baja. */}
-      <div className="flex items-baseline justify-between gap-x-4">
-        <label htmlFor={id} className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-base font-semibold">
+      {/* Etiqueta y valor siempre alineados: el valor destaca en insignia tabular */}
+      <div className="flex items-start justify-between gap-x-3">
+        <label
+          htmlFor={id}
+          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-on-surface sm:text-base"
+        >
           {etiqueta}
           {insignia}
         </label>
-        <output htmlFor={id} className="cifra shrink-0 whitespace-nowrap font-medium">
+        <output
+          htmlFor={id}
+          className="cifra shrink-0 whitespace-nowrap rounded-lg bg-surface-container-lowest px-2.5 py-1 text-xs font-bold text-primary shadow-2xs sm:text-sm"
+        >
           {texto}
         </output>
       </div>
+
       <input
         id={id}
         type="range"
@@ -46,18 +65,19 @@ export default function Deslizador({ id, etiqueta, valor, min, max, paso, unidad
         value={valor}
         onChange={(e) => alCambiar(Number(e.target.value))}
         aria-valuetext={texto}
-        // 44px de alto para tomarlo con el dedo; la pista sigue midiendo 6px.
-        // Los márgenes compensan la altura extra para que no cambie el espacio visible.
-        className="deslizador mt-0.5 block h-11 w-full cursor-pointer"
+        // 44px de alto para tomarlo con el dedo; la pista mide 8px.
+        className="deslizador mt-1 block h-11 w-full cursor-pointer"
         style={{ '--lleno': `${lleno}%` }}
       />
-      <div className="-mt-1.5 flex justify-between text-sm text-texto-2">
+
+      <div className="-mt-1 flex justify-between text-xs font-semibold text-on-surface-variant">
         <span className="cifra">
           {formato.format(min)} {unidad(min)}
         </span>
         <span>{referencia}</span>
       </div>
-      {nota && <p className="mt-1.5 text-sm">{nota}</p>}
+
+      {nota && <div className="mt-2.5">{nota}</div>}
     </div>
   );
 }

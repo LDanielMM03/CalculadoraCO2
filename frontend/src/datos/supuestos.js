@@ -26,6 +26,12 @@ export const PORCIONES_POR_SEMANA = {
   'varias-al-dia': 14,
 };
 
+// Comidas principales por semana: comida y cena, los 7 días (supuesto del
+// equipo). Las que no llevan res, cerdo ni pollo se cuentan como comidas a
+// base de plantas. El desayuno queda cubierto por el huevo, los lácteos y la
+// base anual de la dieta.
+export const COMIDAS_PRINCIPALES_SEMANA = 14;
+
 // Años entre cambios de equipo. "no-tengo" significa que no se suma nada.
 export const ANIOS_RENOVACION = {
   '1': 1,

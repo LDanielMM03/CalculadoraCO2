@@ -23,3 +23,9 @@ dist/
 
 # Contexto de producto de la skill impeccable (no se sube)
 PRODUCT.md
+
+# Configuración local de Claude Code (rutas de esta máquina)
+.claude/
+
+# Documento del proyecto en LaTeX (se queda solo en local)
+documento/

@@ -3,7 +3,8 @@
 // -----------------------------------------------------------------------------
 // Valida y guarda una respuesta ANÓNIMA. Solo se guardan la carrera, el
 // semestre, los kg por categoría, el total y el detalle del cuestionario.
-// La fecha (solo el día) la pone la base de datos.
+// La fecha (solo el día) la pone la base de datos. También se guarda con qué
+// versión del método se calculó (VERSION_CALCULO, ver calculo.js).
 //
 // Los kg NO se toman de la petición: el servidor los vuelve a calcular con el
 // detalle y los factores de la base (calculo.js). Si no coinciden con los que
@@ -15,7 +16,7 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { consulta } = require('../db');
 const { validarRespuesta } = require('../validacion');
-const { kgParaGuardar, CATEGORIAS } = require('../calculo');
+const { kgParaGuardar, CATEGORIAS, VERSION_CALCULO } = require('../calculo');
 const { leerFactores } = require('../factoresEmision');
 
 const router = express.Router();
@@ -61,13 +62,23 @@ router.post('/', limiteEnvios, express.json({ limit: '10kb' }), async (req, res)
       });
     }
 
-    // 3. Se guarda el cálculo del servidor. Consulta parametrizada: los
-    //    valores viajan aparte del texto SQL ($1...$8).
+    // 3. Se guarda el cálculo del servidor con la versión del método.
+    //    Consulta parametrizada: los valores viajan aparte del texto SQL ($1...$9).
     await consulta(
       `INSERT INTO respuestas
-         (carrera, semestre, transporte_kg, energia_kg, alimentacion_kg, consumo_kg, total_kg, detalle)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
-      [carrera, semestre, kg.transporte, kg.energia, kg.alimentacion, kg.consumo, total, JSON.stringify(detalle)]
+         (carrera, semestre, transporte_kg, energia_kg, alimentacion_kg, consumo_kg, total_kg, detalle, version_calculo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9)`,
+      [
+        carrera,
+        semestre,
+        kg.transporte,
+        kg.energia,
+        kg.alimentacion,
+        kg.consumo,
+        total,
+        JSON.stringify(detalle),
+        VERSION_CALCULO,
+      ]
     );
 
     // No se devuelve el id para no dar un dato que permita rastrear el envío.

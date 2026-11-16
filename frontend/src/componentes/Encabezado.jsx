@@ -1,45 +1,49 @@
-// Barra superior verde con el nombre de la aplicación.
-// Fuera de la pantalla de inicio, el nombre funciona como botón para ir al
-// inicio SIN borrar las respuestas (ahí se puede continuar o empezar de nuevo).
-// A la derecha, el botón de Estadísticas (en el celular solo se ve el ícono).
+// =============================================================================
+// Encabezado.jsx - Barra superior fija estilo EcoTrack Campus (Stitch)
+// -----------------------------------------------------------------------------
+// - Superficie translúcida con desenfoque suave y micro-sombra ambiental.
+// - Emblema institucional, título en Space Grotesk e insignia menta
+//   "Desarrollo Sustentable". Fuera de inicio funciona como botón para volver a
+//   la portada sin borrar respuestas.
+// =============================================================================
 
-import { ChartBar } from '@phosphor-icons/react';
+import { Leaf } from '@phosphor-icons/react';
 
-export default function Encabezado({ alInicio, alVerEstadisticas, enEstadisticas }) {
-  const nombre = <span className="text-base font-semibold tracking-tight sm:text-lg">Huella de Carbono Estudiantil</span>;
+export default function Encabezado({ alInicio }) {
+  const marca = (
+    <span className="flex items-center gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-sm">
+        <Leaf size={20} weight="fill" aria-hidden="true" />
+      </span>
+      <span className="flex flex-col text-left">
+        <span className="font-display text-base font-semibold leading-tight tracking-tight text-primary sm:text-xl">
+          Huella de carbono Estudiantil
+        </span>
+        <span className="hidden text-[11px] font-medium text-on-surface-variant sm:block lg:hidden">
+          Instituto Tecnológico de Oaxaca
+        </span>
+      </span>
+      <span className="hidden items-center rounded-full bg-secondary-container px-3.5 py-1 text-[11px] font-bold tracking-wide text-on-secondary-fixed-variant lg:inline-flex">
+        Desarrollo Sustentable
+      </span>
+    </span>
+  );
 
   return (
-    <header className="bg-barra text-sobre-barra">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 bg-surface/90 shadow-[0_1px_8px_rgba(15,23,42,0.06)] backdrop-blur-xl">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center px-4 sm:px-8">
         {alInicio ? (
           <button
             type="button"
             onClick={alInicio}
-            // 44px de alto para el dedo; el margen negativo deja el texto
-            // alineado igual que cuando no es botón.
-            // Anillo de foco claro: el verde de texto-2 casi no se ve sobre la barra.
-            className="presionable -mx-2 inline-flex h-11 items-center rounded-md px-2 text-left hover:bg-sobre-barra/10 focus-visible:outline-sobre-barra"
+            className="presionable -mx-2 inline-flex min-h-11 cursor-pointer items-center rounded-xl px-2 text-left hover:bg-surface-container-low"
           >
-            {nombre}
-            {/* Se lee "Huella de Carbono Estudiantil, ir al inicio": el nombre
-                visible va primero para que también funcione el control por voz. */}
+            {marca}
             <span className="sr-only">, ir al inicio</span>
           </button>
         ) : (
-          nombre
+          <div className="shrink-0">{marca}</div>
         )}
-        <div className="flex items-center gap-4">
-          <span className="hidden text-sm opacity-80 md:block">Instituto Tecnológico de Oaxaca</span>
-          <button
-            type="button"
-            onClick={alVerEstadisticas}
-            aria-current={enEstadisticas ? 'page' : undefined}
-            className="presionable inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2.5 text-sm font-medium hover:bg-sobre-barra/10 focus-visible:outline-sobre-barra aria-[current=page]:bg-sobre-barra/15 sm:px-3"
-          >
-            <ChartBar size={20} aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Estadísticas</span>
-          </button>
-        </div>
       </div>
     </header>
   );

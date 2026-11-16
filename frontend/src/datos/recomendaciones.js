@@ -14,7 +14,12 @@
 // motivador, sin culpar. No incluyen cifras de ahorro (eso será el simulador).
 // =============================================================================
 
-import { DISTANCIA_CAMINABLE_KM, DISTANCIA_BICI_KM } from './supuestos';
+import {
+  DISTANCIA_CAMINABLE_KM,
+  DISTANCIA_BICI_KM,
+  PORCIONES_POR_SEMANA,
+  COMIDAS_PRINCIPALES_SEMANA,
+} from './supuestos';
 
 // --- Utilidades para redactar con los datos de la persona -------------------
 
@@ -35,6 +40,9 @@ const motorizado = (r) => r.medio !== 'a_pie_bici';
 const km = (r) => Number(r.distanciaKm);
 const usaGas = (r) => r.tipoGas && r.tipoGas !== 'ninguno' && Number(r.gasKgMes) > 0;
 const alMenos = (frecuencia, opciones) => opciones.includes(frecuencia);
+// Comidas con carne a la semana (res + cerdo + pollo), como en logica/calculo.js.
+const comidasConCarne = (r) =>
+  PORCIONES_POR_SEMANA[r.res] + PORCIONES_POR_SEMANA[r.cerdo] + PORCIONES_POR_SEMANA[r.pollo];
 
 // --- Catálogo -----------------------------------------------------------------
 
@@ -158,6 +166,13 @@ export const RECOMENDACIONES = [
     texto: () => 'Ya comes poca res. Cuando la comas, prefiere porciones chicas.',
   },
   {
+    id: 'cerdo',
+    categoria: 'alimentacion',
+    actividad: 'cerdo',
+    aplica: (r) => alMenos(r.cerdo, ['3-4', '5-6', 'diario', 'varias-al-dia']),
+    texto: (r) => `Comes cerdo ${FRECUENCIA_TEXTO[r.cerdo]}: cambia algunas de esas comidas por frijol, lenteja o verduras.`,
+  },
+  {
     id: 'lacteos',
     categoria: 'alimentacion',
     actividad: 'lacteos',
@@ -171,12 +186,22 @@ export const RECOMENDACIONES = [
     aplica: (r) => alMenos(r.pollo, ['5-6', 'diario', 'varias-al-dia']),
     texto: (r) => `Comes pollo ${FRECUENCIA_TEXTO[r.pollo]}: alterna algunas de esas comidas con frijol, lenteja o huevo.`,
   },
+  // Generales de alimentación (sin actividad): van al final como respaldo.
+  // "plantas" aplica si la mitad o más de las comidas principales llevan carne.
   {
     id: 'plantas',
     categoria: 'alimentacion',
-    actividad: 'vegetal',
-    aplica: (r) => alMenos(r.vegetal, ['nunca', '1-2', '3-4']),
-    texto: () => 'Haz que el frijol, la lenteja y las verduras sean el centro de más comidas en la semana.',
+    actividad: null,
+    aplica: (r) => comidasConCarne(r) >= COMIDAS_PRINCIPALES_SEMANA / 2,
+    texto: () =>
+      'La mitad o más de tus comidas principales llevan carne: haz que el frijol, la lenteja y las verduras sean el centro de más comidas en la semana.',
+  },
+  {
+    id: 'agua-simple',
+    categoria: 'alimentacion',
+    actividad: null,
+    texto: () =>
+      'Prefiere agua simple en lugar de refrescos y jugos embotellados: el azúcar y el envase también generan emisiones.',
   },
   {
     id: 'temporada',

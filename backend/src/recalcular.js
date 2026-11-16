@@ -11,6 +11,10 @@
 //   docker compose run --rm recalcular
 //
 // - Todo ocurre en una transacción: o se actualizan todas o ninguna.
+// - Solo se recalculan las respuestas de la versión vigente del método
+//   (VERSION_CALCULO). Las de versiones anteriores tienen otras preguntas
+//   (por ejemplo, la versión 1 no tiene cerdo ni huevo): recalcularlas
+//   obligaría a inventar respuestas, así que se conservan como estaban.
 // - Las respuestas ficticias (db/ejemplos/) no tienen cuestionario, así que
 //   no se tocan.
 // - Usa el usuario administrador de la base (ver docker-compose.yml): el
@@ -18,17 +22,29 @@
 // =============================================================================
 
 const { transaccion, cerrar } = require('./db');
-const { kgParaGuardar } = require('./calculo');
+const { kgParaGuardar, VERSION_CALCULO } = require('./calculo');
 const { leerFactores } = require('./factoresEmision');
 
 async function recalcular() {
   return transaccion(async (consultar) => {
     const factores = await leerFactores(consultar);
 
-    // Solo las respuestas que tienen el cuestionario completo ("medio" es la
-    // primera pregunta); las ficticias solo traen {"ficticio": true}.
-    const { rows } = await consultar(`SELECT id, detalle FROM respuestas WHERE detalle ? 'medio' ORDER BY id`);
-    const omitidas = await consultar(`SELECT count(*)::int AS n FROM respuestas WHERE NOT (detalle ? 'medio')`);
+    // Solo las respuestas de la versión vigente que tienen el cuestionario
+    // completo ("medio" es la primera pregunta); las ficticias solo traen
+    // {"ficticio": true}.
+    const { rows } = await consultar(
+      `SELECT id, detalle FROM respuestas
+        WHERE version_calculo = $1 AND detalle ? 'medio'
+        ORDER BY id`,
+      [VERSION_CALCULO]
+    );
+    // Lo que no se toca, para avisarlo al terminar.
+    const omitidas = await consultar(
+      `SELECT count(*) FILTER (WHERE version_calculo <> $1)::int                        AS anteriores,
+              count(*) FILTER (WHERE version_calculo = $1 AND NOT (detalle ? 'medio'))::int AS ficticias
+         FROM respuestas`,
+      [VERSION_CALCULO]
+    );
 
     let actualizadas = 0;
     for (const fila of rows) {
@@ -45,14 +61,15 @@ async function recalcular() {
       actualizadas += resultado.rowCount;
     }
 
-    return { revisadas: rows.length, actualizadas, omitidas: omitidas.rows[0].n };
+    return { revisadas: rows.length, actualizadas, ...omitidas.rows[0] };
   });
 }
 
 recalcular()
-  .then(({ revisadas, actualizadas, omitidas }) => {
-    console.log(`Respuestas revisadas: ${revisadas}. Actualizadas: ${actualizadas}.`);
-    if (omitidas > 0) console.log(`Sin cuestionario (ficticias), no se tocaron: ${omitidas}.`);
+  .then(({ revisadas, actualizadas, anteriores, ficticias }) => {
+    console.log(`Respuestas revisadas (método versión ${VERSION_CALCULO}): ${revisadas}. Actualizadas: ${actualizadas}.`);
+    if (anteriores > 0) console.log(`De versiones anteriores del método, no se tocaron: ${anteriores}.`);
+    if (ficticias > 0) console.log(`Sin cuestionario (ficticias), no se tocaron: ${ficticias}.`);
   })
   .catch((error) => {
     console.error('No se pudo recalcular; no se cambió nada:', error.message);

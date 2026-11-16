@@ -1,155 +1,197 @@
 /* =============================================================================
-   index.css - Estilos globales y tokens de diseño
+   index.css - Sistema de diseño EcoTrack Campus (Stitch: Calculadora de Huella de Carbono)
    -----------------------------------------------------------------------------
    Tailwind v4 genera las clases utilitarias. Aquí definimos:
-   1. La rampa de 11 verdes del equipo (marca, acciones y selección).
-   2. Tokens semánticos (fondo, texto, primario...) para modo claro y oscuro,
-      con la paleta "Grafito y escala".
-   3. Detalles del navegador: selección, foco, cursor de texto, scrollbars.
-   4. La greca escalonada, usada como borde del tapete.
+   1. Tipografías (Space Grotesk + Plus Jakarta Sans), escala, radios y curvas.
+   2. Tokens del tema de Stitch y sus equivalentes semánticos del proyecto.
+   3. Estilos base del navegador: selección, foco accesible y scrollbars.
+   4. Utilidades propias: cifras tabulares, etiquetas, greca y botones presionables.
+   5. Control deslizante (<input type="range">) con relleno dinámico esmeralda-menta.
    ============================================================================= */
 
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   1. Rampa de verdes, a partir de la paleta del equipo
-   (#1B4332 primario, #2D6A4F secundario, #40916C terciario).
+   1. Tipografía, radios, espaciados y curvas de animación (Stitch Design System)
    --------------------------------------------------------------------------- */
 @theme {
-  --color-verde-50: #f1f8f3;
-  --color-verde-100: #d8f3dc;
-  --color-verde-200: #b7e4c7;
-  --color-verde-300: #95d5b2;
-  --color-verde-400: #74c69d;
-  --color-verde-500: #52b788;
-  --color-verde-600: #40916c;
-  --color-verde-700: #2d6a4f;
-  --color-verde-800: #1b4332;
-  --color-verde-900: #10301f;
-  --color-verde-950: #081c15;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-metric: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  /* Escala tipográfica fluida armonizada con Stitch */
+  --text-titular: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  --text-titular--line-height: 1.12;
+  --text-titular--letter-spacing: -0.03em;
+  --text-titular--font-weight: 700;
 
-  /* Curvas de animación: salida fuerte para entradas y respuestas de la UI. */
+  /* "encabezado" y no "titulo": text-titulo ya nombra el color del título. */
+  --text-encabezado: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --text-encabezado--line-height: 1.2;
+  --text-encabezado--letter-spacing: -0.02em;
+  --text-encabezado--font-weight: 600;
+
+  --text-subtitulo: 1.5rem;
+  --text-subtitulo--line-height: 1.3;
+  --text-subtitulo--letter-spacing: -0.015em;
+  --text-subtitulo--font-weight: 600;
+
+  /* Cifra grande para resultados, KPIs y estadísticas */
+  --text-cifra: clamp(2.75rem, 2rem + 3vw, 3.75rem);
+  --text-cifra--line-height: 1.05;
+  --text-cifra--letter-spacing: -0.03em;
+  --text-cifra--font-weight: 700;
+
+  --radius-control: 0.75rem;
+  --radius-panel: 1rem;
+
+  /* Curvas de animación */
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimiento: cubic-bezier(0.77, 0, 0.175, 1);
-
-  /* "Apoyo ambiental": la única sombra de la app (clase shadow-apoyo), teñida
-     del grafito del texto y solo bajo los paneles protagonistas (tapete de
-     inicio y panel del cuestionario). */
-  --shadow-apoyo: 0 12px 32px -16px rgb(28 32 36 / 0.28);
 }
 
 /* ---------------------------------------------------------------------------
-   2. Tokens semánticos. Las clases bg-fondo, text-texto, etc. leen estas
-   variables, así que el modo oscuro solo cambia sus valores.
+   2. Tokens de color (Stitch Material 3 + tokens semánticos del proyecto)
    --------------------------------------------------------------------------- */
 @theme inline {
+  /* Tokens directos de las pantallas de Stitch */
+  --color-surface: var(--surface);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-fixed-dim: var(--primary-fixed-dim);
+  --color-on-primary-fixed: var(--on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--on-primary-fixed-variant);
+
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-secondary-fixed: var(--secondary-fixed);
+  --color-secondary-fixed-dim: var(--secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--on-secondary-fixed-variant);
+
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-tertiary-fixed: var(--tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--tertiary-fixed-dim);
+
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+
+  /* Alias semánticos usados por los componentes del proyecto */
+  --color-hundido: var(--hundido);
   --color-fondo: var(--fondo);
   --color-superficie: var(--superficie);
-  --color-barra: var(--barra);
-  --color-sobre-barra: var(--sobre-barra);
+  --color-titulo: var(--titulo);
   --color-texto: var(--texto);
   --color-texto-2: var(--texto-2);
   --color-divisor: var(--divisor);
   --color-control: var(--control);
   --color-primario: var(--primario);
-  --color-primario-hover: var(--primario-hover);
   --color-sobre-primario: var(--sobre-primario);
   --color-activo: var(--activo);
   --color-seleccion: var(--seleccion);
-  --color-error: var(--error);
-  --color-franja-1: var(--franja-1);
-  --color-franja-2: var(--franja-2);
-  --color-franja-3: var(--franja-3);
-  --color-franja-4: var(--franja-4);
-  --color-sobre-franja-1: var(--sobre-franja-1);
-  --color-sobre-franja-2: var(--sobre-franja-2);
-  --color-sobre-franja-3: var(--sobre-franja-3);
-  --color-sobre-franja-4: var(--sobre-franja-4);
+  --color-lavanda: var(--lavanda);
+  --color-cat-alimentacion: var(--cat-alimentacion);
+  --color-cat-transporte: var(--cat-transporte);
+  --color-cat-energia: var(--cat-energia);
+  --color-cat-consumo: var(--cat-consumo);
+  --color-sobre-categoria: var(--sobre-categoria);
   --color-tu: var(--tu);
   --color-referencia: var(--referencia);
 }
 
-/* Paleta "Grafito y escala":
-   - Neutros grafito (sin tinte) para fondos, textos secundarios y bordes, así
-     los datos y las acciones resaltan en ambos modos.
-   - El verde del equipo (#1B4332) se queda en la barra superior, el botón
-     principal, la opción elegida y el paso activo.
-   - Las franjas del tapete son una escala de varios tonos, ordenada por peso:
-     azul petróleo → verde azulado → verde → lima. Cada franja contrasta al
-     menos 3:1 con el fondo y con los paneles.
-   - "tu" y "referencia" pintan las comparaciones: lo propio en verde y el
-     promedio o los países en grafito.
-   Todos los pares de texto cumplen WCAG AA (4.5:1) en claro y en oscuro. */
-
-/* Modo claro (predeterminado): pensado para el celular a la luz del día
-   y para el proyector del salón. */
 :root {
-  --fondo: #f5f7f9;
-  --superficie: #ffffff;
-  --barra: #1b4332;          /* verde-800: el verde del equipo */
-  --sobre-barra: #f4f6f8;
-  --texto: #1c2024;          /* grafito casi negro */
-  --texto-2: #575e67;        /* grafito medio: texto secundario (6.1:1) */
-  --divisor: #d6d9de;
-  --control: #7a8188;        /* borde de campos y opciones (3:1 o más) */
-  --primario: #1b4332;
-  --primario-hover: #2d6a4f;
-  --sobre-primario: #f4f6f8;
-  --activo: #2c965d;         /* reservado SOLO para el paso activo */
-  --seleccion: #daf3e1;      /* opción elegida: verde muy claro */
-  --error: #b42318;
-  /* Franjas del tapete, de la categoría que más pesa a la que menos. */
-  --franja-1: #0d3b5c;       /* azul petróleo */
-  --franja-2: #00656e;       /* verde azulado */
-  --franja-3: #1c7f55;       /* verde */
-  --franja-4: #729a31;       /* lima */
-  /* Texto legible sobre cada franja (contraste AA). */
-  --sobre-franja-1: #f5f7f9;
-  --sobre-franja-2: #f5f7f9;
-  --sobre-franja-3: #f5f7f9;
-  --sobre-franja-4: #1c2024;
-  /* Comparaciones: lo propio contra un promedio o un país. */
-  --tu: #1b4332;
-  --referencia: #80878e;
-  color-scheme: light;
-}
+  /* Paleta exacta de Stitch: EcoTrack Campus */
+  --surface: #f9f9ff;
+  --surface-bright: #f9f9ff;
+  --surface-dim: #cfdaf2;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f0f3ff;
+  --surface-container: #e7eeff;
+  --surface-container-high: #dee8ff;
+  --surface-container-highest: #d8e3fb;
+  --on-surface: #111c2d;
+  --on-surface-variant: #404942;
+  --outline: #707971;
+  --outline-variant: #bfc9c0;
 
-/* Modo oscuro: sigue la configuración del dispositivo. No es el modo claro
-   invertido: el fondo es grafito casi negro, los paneles un escalón más
-   claros y la barra conserva el verde del equipo para separarse del fondo. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #0c0f11;
-    --superficie: #1c2023;
-    --barra: #1b4332;
-    --sobre-barra: #eef1f4;
-    --texto: #e8ebef;
-    --texto-2: #afb5bc;
-    --divisor: #3c4045;
-    --control: #80878e;
-    --primario: #95d5b2;     /* verde-300 */
-    --primario-hover: #b9e4c6;
-    --sobre-primario: #10241a;
-    --activo: #52b788;       /* verde-500 */
-    --seleccion: #1c3726;
-    --error: #ff9b8f;
-    /* En oscuro la escala se invierte: la categoría que más pesa es la más
-       clara, la de mayor contraste contra el fondo. */
-    --franja-1: #e4eb6c;     /* lima claro */
-    --franja-2: #72d48a;     /* verde */
-    --franja-3: #39abab;     /* verde azulado */
-    --franja-4: #4b89bb;     /* azul */
-    --sobre-franja-1: #0c0f11;
-    --sobre-franja-2: #0c0f11;
-    --sobre-franja-3: #0c0f11;
-    --sobre-franja-4: #0c0f11;
-    --tu: #95d5b2;
-    --referencia: #7a8188;
-    color-scheme: dark;
-  }
+  --primary: #004328;
+  --on-primary: #ffffff;
+  --primary-container: #0d5c3a;
+  --on-primary-container: #8ad2a7;
+  --primary-fixed: #a9f3c5;
+  --primary-fixed-dim: #8ed6aa;
+  --on-primary-fixed: #002111;
+  --on-primary-fixed-variant: #005232;
+
+  --secondary: #006c4b;
+  --on-secondary: #ffffff;
+  --secondary-container: #64f9bc;
+  --on-secondary-container: #005137;
+  --secondary-fixed: #68fcbf;
+  --secondary-fixed-dim: #45dfa4;
+  --on-secondary-fixed: #002114;
+  --on-secondary-fixed-variant: #005137;
+
+  --tertiary: #533200;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #724700;
+  --on-tertiary-container: #ffb451;
+  --tertiary-fixed: #ffddb8;
+  --tertiary-fixed-dim: #f59e0b;
+
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+
+  /* Mapeo a los tokens del proyecto */
+  --hundido: #f0f3ff;
+  --fondo: #f9f9ff;
+  --superficie: #ffffff;
+  --titulo: #004328;
+  --texto: #111c2d;
+  --texto-2: #404942;
+  --divisor: #dee8ff;
+  --control: #bfc9c0;
+  --primario: #0d5c3a;
+  --sobre-primario: #ffffff;
+  --activo: #006c4b;
+  --seleccion: #e6f7f0;
+  --lavanda: #004328;
+
+  /* Colores fijos por categoría (coherentes con el dona y barras de Stitch) */
+  --cat-transporte: #0d5c3a;
+  --cat-alimentacion: #10b981;
+  --cat-energia: #f59e0b;
+  --cat-consumo: #64748b;
+  --sobre-categoria: #ffffff;
+
+  --tu: #0d5c3a;
+  --referencia: #cfdaf2;
+
+  color-scheme: light;
 }
 
 /* ---------------------------------------------------------------------------
@@ -157,38 +199,46 @@
    --------------------------------------------------------------------------- */
 @layer base {
   html {
-    background: var(--fondo);
-    color: var(--texto);
+    background: var(--surface);
+    color: var(--on-surface);
     -webkit-text-size-adjust: 100%;
-    scrollbar-color: var(--control) transparent;
-    /* Al llevar el foco a un elemento (Tab o un error), el navegador lo deja
-       fuera de las barras fijas: la fila de pestañas de resultados (arriba)
-       y el resumen del simulador en el celular (abajo). */
-    scroll-padding-top: 4rem;
+    scrollbar-color: var(--outline-variant) var(--surface-container-low);
+    /* Espacio libre para el encabezado fijo y barras pegajosas */
+    scroll-padding-top: 6rem;
     scroll-padding-bottom: 6rem;
+    scroll-behavior: smooth;
   }
 
   body {
     font-family: var(--font-sans);
     line-height: 1.5;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
-    caret-color: var(--primario);
-    accent-color: var(--primario);
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--primary-container);
+    accent-color: var(--primary-container);
   }
 
   ::selection {
-    background: var(--color-verde-200);
-    color: var(--color-verde-950);
+    background: var(--primary-container);
+    color: var(--on-primary);
   }
 
-  /* Anillo de foco visible solo al navegar con teclado. */
   :focus-visible {
-    outline: 2px solid var(--texto-2);
+    outline: 2px solid var(--primary-container);
     outline-offset: 2px;
   }
 
-  h1, h2, h3 {
+  /* Titulares en Space Grotesk y cuerpo en Plus Jakarta Sans, como en Stitch */
+  h1, h2, h3, h4 {
+    color: var(--primary);
+    font-family: var(--font-display);
+    font-weight: 600;
     text-wrap: balance;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
   }
 
   a {
@@ -196,14 +246,36 @@
   }
 }
 
-/* Cifras alineadas en columnas (tabulares). */
+/* ---------------------------------------------------------------------------
+   4. Utilidades propias
+   --------------------------------------------------------------------------- */
+
+/* Cifras alineadas en columnas (Space Grotesk tabular) */
 .cifra {
+  font-family: var(--font-metric);
   font-variant-numeric: tabular-nums;
 }
 
+/* Sombras ambientales suaves estilo Stitch */
+.sombra-tarjeta {
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.sombra-elevada {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Etiqueta compacta para nombres de datos, leyendas y navegación */
+@utility etiqueta {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 /* ---------------------------------------------------------------------------
-   4. Greca escalonada: una tira de pirámides escalonadas, como la cenefa de
-   un tapete. Toma el color del texto (currentColor) gracias a la máscara.
+   5. Greca escalonada (para el Tapete en estadísticas/resúmenes)
    --------------------------------------------------------------------------- */
 .greca {
   height: 10px;
@@ -216,16 +288,18 @@
   transform: scaleY(-1);
 }
 
-/* Respuesta táctil al presionar cualquier botón. */
+/* Respuesta táctil al presionar controles interactivos */
 .presionable {
   transition:
     transform 160ms var(--ease-salida),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
+
 .presionable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -235,9 +309,9 @@
 }
 
 /* ---------------------------------------------------------------------------
-   5. Deslizador del simulador: el <input type="range"> nativo con los colores
-   del proyecto (sin grises). La parte llena usa el verde primario y la vacía
-   el verde de los divisores; --lleno (en %) lo calcula el componente.
+   6. Deslizador del simulador (<input type="range"> estilo Stitch EcoTrack)
+   Pista de 8px en #dee8ff rellena con degradado menta a esmeralda, y perilla
+   blanca de 20px con borde esmeralda y sombra suave.
    --------------------------------------------------------------------------- */
 .deslizador {
   appearance: none;
@@ -246,54 +320,59 @@
 }
 
 .deslizador::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--primario) var(--lleno, 0%), var(--divisor) var(--lleno, 0%));
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #34d399 0%,
+    var(--primary-container) var(--lleno, 0%),
+    var(--surface-container-high) var(--lleno, 0%),
+    var(--surface-container-high) 100%
+  );
 }
 
 .deslizador::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--divisor);
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--surface-container-high);
 }
 
 .deslizador::-moz-range-progress {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--primario);
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #34d399 0%, var(--primary-container) 100%);
 }
 
-/* La perilla lleva un anillo del color del fondo para separarse de la barra. */
 .deslizador::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
-  margin-top: -8px;
+  margin-top: -7px;
   border-radius: 50%;
-  background: var(--primario);
-  border: 3px solid var(--fondo);
-  transition: transform 160ms var(--ease-salida);
+  background: #ffffff;
+  border: 3px solid var(--primary-container);
+  box-shadow: 0 2px 6px rgba(13, 92, 58, 0.25);
+  transition: transform 160ms var(--ease-salida), box-shadow 160ms ease;
 }
 
 .deslizador::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--primario);
-  border: 3px solid var(--fondo);
-  transition: transform 160ms var(--ease-salida);
+  background: #ffffff;
+  border: 3px solid var(--primary-container);
+  box-shadow: 0 2px 6px rgba(13, 92, 58, 0.25);
+  transition: transform 160ms var(--ease-salida), box-shadow 160ms ease;
 }
 
-/* Al arrastrar, la perilla crece un poco para confirmar que se tomó. */
 .deslizador:active::-webkit-slider-thumb {
-  transform: scale(1.15);
-}
-.deslizador:active::-moz-range-thumb {
-  transform: scale(1.15);
+  transform: scale(1.14);
 }
 
-/* Reglas separadas: un navegador descarta la regla completa si no reconoce
-   el selector del otro (-webkit- en Firefox, -moz- en Chrome). */
+.deslizador:active::-moz-range-thumb {
+  transform: scale(1.14);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .deslizador:active::-webkit-slider-thumb {
     transform: none;
@@ -304,17 +383,20 @@
 }
 
 /* ---------------------------------------------------------------------------
-   6. Pestañas de resultados: al cambiar de pestaña, el contenido aparece con
-   un desvanecimiento breve (la animación se reinicia cada vez que el panel
-   deja de estar oculto).
+   7. Pestañas de resultados: aparición suave del contenido
    --------------------------------------------------------------------------- */
 .panel-pestana:not([hidden]) {
-  animation: aparecer-panel 150ms var(--ease-salida);
+  animation: aparecer-panel 180ms var(--ease-salida);
 }
 
 @keyframes aparecer-panel {
   from {
     opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

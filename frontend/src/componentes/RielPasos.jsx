@@ -1,11 +1,5 @@
 // =============================================================================
-// RielPasos.jsx - Navegación entre los pasos del cuestionario
-// -----------------------------------------------------------------------------
-// Una pestaña por paso. El paso activo es el único que usa el verde reservado
-// (--activo). Se puede ir a cualquier paso hasta el primero que falta
-// contestar, también hacia adelante (por ejemplo, al revisar las respuestas
-// desde resultados). Debajo, una cenefa de greca que se va "tejiendo" con los
-// pasos ya contestados.
+// RielPasos.jsx - Barra de pasos progresivos estilo Stitch (Cuestionario)
 // =============================================================================
 
 import { IdentificationCard, Check } from '@phosphor-icons/react';
@@ -13,26 +7,22 @@ import { ICONOS_CATEGORIA } from './iconos';
 
 const ICONOS = { ...ICONOS_CATEGORIA, datos: IdentificationCard };
 
-/**
- * @param {Array}    pasos       Lista de PASOS
- * @param {number}   actual      Paso que se ve
- * @param {number}   alcanzable  Primer paso con preguntas sin contestar (pasos.length si no falta ninguno)
- * @param {Function} alIrAPaso   Recibe el índice del paso elegido
- */
 export default function RielPasos({ pasos, actual, alcanzable, alIrAPaso }) {
-  // Proporción tejida: cuántos pasos seguidos ya están contestados.
-  const avance = Math.min(alcanzable, pasos.length) / pasos.length;
+  // Avance visual: refleja el módulo actual y los completados
+  const progreso = Math.max(actual + 1, Math.min(alcanzable, pasos.length)) / pasos.length;
 
   return (
-    <nav aria-label="Pasos del cuestionario">
-      <ol className="grid grid-cols-5 gap-1">
+    <nav
+      aria-label="Pasos del cuestionario"
+      className="sombra-tarjeta w-full rounded-xl bg-surface-container-lowest p-4"
+    >
+      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {pasos.map((paso, i) => {
           const Icono = ICONOS[paso.id];
           const activo = i === actual;
-          // Contestado por completo (lleva palomita).
           const completado = !activo && i < alcanzable;
-          // Se puede abrir: los contestados y el siguiente por contestar.
           const disponible = !activo && i <= alcanzable;
+
           return (
             <li key={paso.id}>
               <button
@@ -41,30 +31,65 @@ export default function RielPasos({ pasos, actual, alcanzable, alIrAPaso }) {
                 onClick={() => alIrAPaso(i)}
                 aria-current={activo ? 'step' : undefined}
                 aria-label={`${paso.titulo}${completado ? ', completado' : ''}`}
-                className={`presionable flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-xs sm:flex-row sm:justify-center sm:text-sm ${
-                  activo ? 'font-semibold text-texto' : disponible ? 'text-texto-2 hover:bg-seleccion' : 'text-texto-2 opacity-60'
+                className={`presionable flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left transition-all ${
+                  activo
+                    ? 'bg-primary-container text-on-primary shadow-xs'
+                    : completado
+                      ? 'bg-seleccion text-primary hover:bg-primary-fixed/50'
+                      : 'bg-surface-container-low text-on-surface-variant opacity-85 hover:opacity-100'
                 } disabled:cursor-default`}
               >
                 <span
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
-                    activo ? 'bg-activo text-verde-950' : completado ? 'bg-seleccion' : ''
+                  className={`cifra flex size-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
+                    activo
+                      ? 'bg-primary-fixed text-on-primary-fixed'
+                      : completado
+                        ? 'bg-secondary-container text-on-secondary-fixed-variant'
+                        : 'bg-surface-container text-on-surface-variant'
                   }`}
                 >
-                  {completado ? <Check size={18} weight="bold" aria-hidden="true" /> : <Icono size={18} aria-hidden="true" />}
+                  {completado ? <Check size={16} weight="bold" aria-hidden="true" /> : i + 1}
                 </span>
-                {/* En el celular solo se muestra el nombre del paso activo. */}
-                <span className={activo ? 'block' : 'hidden sm:block'}>{paso.titulo}</span>
+
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={`block text-[10px] font-bold uppercase tracking-wider ${
+                      activo ? 'text-on-primary/80' : 'text-on-surface-variant/75'
+                    }`}
+                  >
+                    Módulo {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={`block truncate text-xs font-bold leading-snug sm:text-sm ${
+                      activo ? 'text-on-primary' : 'text-on-surface'
+                    }`}
+                  >
+                    {paso.titulo}
+                  </span>
+                </span>
+
+                <Icono
+                  size={18}
+                  className={`ml-auto hidden shrink-0 xl:block ${
+                    activo
+                      ? 'text-primary-fixed'
+                      : completado
+                        ? 'text-secondary'
+                        : 'text-outline-variant'
+                  }`}
+                  aria-hidden="true"
+                />
               </button>
             </li>
           );
         })}
       </ol>
 
-      <div className="relative mt-3" aria-hidden="true">
-        <div className="greca text-divisor" />
+      {/* Línea indicadora de progreso */}
+      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
         <div
-          className="greca absolute inset-0 origin-left text-activo transition-transform duration-300 ease-[var(--ease-salida)] motion-reduce:transition-none"
-          style={{ transform: `scaleX(${avance})` }}
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-salida motion-reduce:transition-none"
+          style={{ width: `${progreso * 100}%` }}
         />
       </div>
     </nav>

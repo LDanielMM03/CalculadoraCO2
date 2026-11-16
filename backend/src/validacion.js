@@ -41,11 +41,12 @@ const REGLAS_DETALLE = {
   habitantes: { tipo: 'numero', min: 1, max: 20, entero: true },
   tipoGas: { tipo: 'opcion', opciones: ['cilindro', 'estacionario', 'ninguno'] },
   gasKgMes: { tipo: 'numero', min: 0, max: 300, opcional: true }, // Solo si la casa usa gas
-  // Alimentación
+  // Alimentación (las comidas a base de plantas no se preguntan: se calculan)
   res: { tipo: 'opcion', opciones: FRECUENCIAS },
+  cerdo: { tipo: 'opcion', opciones: FRECUENCIAS },
   pollo: { tipo: 'opcion', opciones: FRECUENCIAS },
+  huevo: { tipo: 'opcion', opciones: FRECUENCIAS },
   lacteos: { tipo: 'opcion', opciones: FRECUENCIAS },
-  vegetal: { tipo: 'opcion', opciones: FRECUENCIAS },
   // Consumo
   horasInternet: { tipo: 'numero', min: 0, max: 24 },
   celular: { tipo: 'opcion', opciones: RENOVACION },

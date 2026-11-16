@@ -7,8 +7,9 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
+// Tipografías locales del sistema de diseño de Stitch (Space Grotesk + Plus Jakarta Sans).
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 import App from './App';
 

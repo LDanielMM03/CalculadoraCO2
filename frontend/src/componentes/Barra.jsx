@@ -1,25 +1,36 @@
 // =============================================================================
-// Barra.jsx - Barra horizontal proporcional
+// Barra.jsx - Barra horizontal proporcional estilo EcoTrack Campus (Stitch)
 // -----------------------------------------------------------------------------
-// La usan la comparación de resultados y el promedio por carrera. Crece desde
-// la izquierda (esquina recta) y termina redondeada, como las barras de la
-// gráfica de actividades. Si el valor cambia (por ejemplo, el promedio después
-// de enviar un resultado), la barra se desliza a su nuevo largo.
+// La usan la comparación de resultados, la comparativa internacional y el
+// promedio por carrera. Dibuja una pista suave redondeada y dentro la barra de
+// relleno proporcional que se desliza suavemente cuando cambia el valor.
 // =============================================================================
 
 /**
- * @param {number} proporcion  De 0 a 1: qué fracción del ancho ocupa
- * @param {string} color       Clase de fondo (por ejemplo 'bg-franja-1')
- * @param {string} grosor      Clase de alto (por ejemplo 'h-2.5')
+ * @param {number}  proporcion  De 0 a 1: qué fracción del ancho ocupa
+ * @param {string}  color       Clase de fondo de la barra (por ejemplo 'bg-tu')
+ * @param {string}  grosor      Clase de alto de la pista (por ejemplo 'h-6')
+ * @param {string}  pista       Clase de fondo de la pista contenedora
+ * @param {boolean} compacta    Usa margen interno menor para barras delgadas
  */
-export default function Barra({ proporcion, color, grosor = 'h-2.5' }) {
-  // Un valor pequeño (pero no cero) se dibuja con al menos 2px para que se vea.
+export default function Barra({
+  proporcion,
+  color,
+  grosor = 'h-6',
+  pista = 'bg-surface-container-low',
+  compacta = false,
+}) {
+  // Un valor pequeño (pero no cero) se dibuja con al menos 4px para que se vea.
   const fraccion = Math.min(1, Math.max(0, proporcion || 0));
-  const ancho = fraccion > 0 ? `max(2px, ${fraccion * 100}%)` : '0px';
+  const ancho = fraccion > 0 ? `max(4px, ${fraccion * 100}%)` : '0px';
+
   return (
-    <div className={`${grosor} w-full`} aria-hidden="true">
+    <div
+      className={`${grosor} w-full overflow-hidden rounded-lg ${pista} ${compacta ? 'p-0.5' : 'p-1'}`}
+      aria-hidden="true"
+    >
       <div
-        className={`h-full rounded-r-[3px] transition-[width] duration-300 ease-salida motion-reduce:transition-none ${color}`}
+        className={`h-full rounded-md transition-[width] duration-500 ease-salida motion-reduce:transition-none ${color}`}
         style={{ width: ancho }}
       />
     </div>

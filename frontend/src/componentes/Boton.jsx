@@ -1,17 +1,21 @@
-// Botón con tres variantes. Todos se encogen un poco al presionarse
-// (clase "presionable") para confirmar que la app recibió el toque.
+// =============================================================================
+// Boton.jsx - Botón con tres variantes del sistema EcoTrack Campus (Stitch)
+// -----------------------------------------------------------------------------
+// - primario: verde esmeralda (#0d5c3a) con texto blanco y resplandor menta al pasar el mouse.
+// - secundario: superficie blanca con contorno suave y relleno fresco en hover.
+// - discreto: transparente con tipografía esmeralda/pizarra para acciones secundarias.
+// =============================================================================
 
 const VARIANTES = {
-  primario: 'bg-primario text-sobre-primario',
-  secundario: 'border border-control text-texto',
-  discreto: 'text-texto-2',
+  primario: 'bg-primary-container text-on-primary shadow-md',
+  secundario: 'border border-outline-variant bg-surface-container-lowest text-on-surface shadow-xs',
+  discreto: 'bg-transparent text-on-surface-variant',
 };
 
-// Respuesta al pasar el mouse; solo se aplica si el botón está activo.
 const HOVER = {
-  primario: 'hover:bg-primario-hover',
-  secundario: 'hover:bg-seleccion',
-  discreto: 'hover:bg-seleccion',
+  primario: 'hover:bg-primary hover:shadow-[0_4px_14px_rgba(52,211,153,0.28)]',
+  secundario: 'hover:bg-surface-container-low hover:border-primary-container hover:text-primary',
+  discreto: 'hover:bg-surface-container-low hover:text-primary',
 };
 
 export default function Boton({ variante = 'primario', className = '', children, ...props }) {
@@ -20,7 +24,7 @@ export default function Boton({ variante = 'primario', className = '', children,
   return (
     <button
       type="button"
-      className={`${inactivo ? '' : `presionable ${HOVER[variante]}`} inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${VARIANTES[variante]} ${className}`}
+      className={`${inactivo ? '' : `presionable ${HOVER[variante]}`} inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3 text-sm font-semibold tracking-[0.01em] disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${VARIANTES[variante]} ${className}`}
       {...props}
     >
       {children}

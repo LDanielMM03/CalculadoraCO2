@@ -9,7 +9,7 @@ import { CATEGORIAS } from './calculo';
 
 // Preguntas cuyo valor es un número (el resto son opciones de una lista).
 const NUMERICAS = ['distanciaKm', 'diasSemana', 'kwhBimestre', 'habitantes', 'gasKgMes', 'horasInternet', 'prendasAnio'];
-const OPCIONES = ['medio', 'tipoGas', 'res', 'pollo', 'lacteos', 'vegetal', 'celular', 'computadora'];
+const OPCIONES = ['medio', 'tipoGas', 'res', 'cerdo', 'pollo', 'huevo', 'lacteos', 'celular', 'computadora'];
 
 const redondear = (n) => Math.round(n * 100) / 100;
 

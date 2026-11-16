@@ -41,9 +41,12 @@ const PANTALLA_INICIAL = { vista: 'inicio', paso: 0 };
 // Mientras se descarga una pantalla (solo la primera vez y con internet lento).
 function CargandoPantalla() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6" role="status">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8" role="status">
       <span className="sr-only">Cargando…</span>
-      <div className="h-10 w-3/4 rounded-lg bg-seleccion motion-safe:animate-pulse" aria-hidden="true" />
+      <div className="sombra-tarjeta rounded-2xl bg-surface-container-lowest p-8">
+        <div className="h-10 w-3/4 rounded-xl bg-surface-container-low motion-safe:animate-pulse" aria-hidden="true" />
+        <div className="mt-6 h-36 rounded-xl bg-surface-container-low motion-safe:animate-pulse" aria-hidden="true" />
+      </div>
     </div>
   );
 }
@@ -65,8 +68,9 @@ export default function App() {
   // Protección: el historial o una recarga nunca llevan a resultados ni a un
   // paso posterior al primero que falta por contestar.
   const alcanzable = primerPasoIncompleto(respuestas);
+  const resultadosDisponibles = alcanzable >= PASOS.length;
   let { vista, paso } = pantalla;
-  if (vista === 'resultados' && alcanzable < PASOS.length) vista = 'cuestionario';
+  if (vista === 'resultados' && !resultadosDisponibles) vista = 'cuestionario';
   if (vista === 'cuestionario') paso = Math.min(paso, alcanzable, PASOS.length - 1);
 
   const cargarFactores = useCallback(async () => {
@@ -171,7 +175,10 @@ export default function App() {
 
   // El nombre de la app en la barra lleva al inicio SIN borrar las
   // respuestas; ahí se puede continuar o empezar de nuevo.
-  const irAlInicio = () => navegar({ vista: 'inicio', paso, regreso: vista === 'estadisticas' ? pantalla.desde : vista });
+  const irAlInicio = () => {
+    if (vista === 'inicio') return;
+    navegar({ vista: 'inicio', paso, regreso: vista === 'estadisticas' ? pantalla.desde : vista });
+  };
 
   // Empezar de nuevo equivale a una persona nueva (por ejemplo, una laptop
   // compartida en el salón), así que también se reinician los envíos.
@@ -185,12 +192,8 @@ export default function App() {
   const hayRespuestas = Object.keys(respuestas).length > 0;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-fondo text-texto">
-      <Encabezado
-        alInicio={vista !== 'inicio' ? irAlInicio : null}
-        alVerEstadisticas={verEstadisticas}
-        enEstadisticas={vista === 'estadisticas'}
-      />
+    <div className="flex min-h-dvh flex-col bg-surface text-on-surface">
+      <Encabezado alInicio={vista !== 'inicio' ? irAlInicio : null} />
 
       <main className="flex-1">
         {vista === 'inicio' && (

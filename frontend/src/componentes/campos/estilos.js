@@ -1,6 +1,4 @@
 // Clases compartidas por el campo numérico y las listas desplegables (las del
-// cuestionario y los filtros de estadísticas), para que todos se vean iguales.
-// El color del borde se agrega en cada uso (normal o con error).
+// cuestionario y los filtros de estadísticas), siguiendo el estilo limpio de Stitch.
 export const CAMPO =
-  'h-12 w-full rounded-lg border bg-superficie px-3.5 text-base text-texto ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto-2';
+  'h-12 w-full rounded-xl border bg-surface-container-low px-4 text-base text-on-surface transition-colors focus:bg-surface-container-lowest focus:border-primary-container';

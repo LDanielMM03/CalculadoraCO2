@@ -41,7 +41,19 @@ export function aplicarCambios(respuestas, valores) {
   }
 
   // El resto de los controles reemplaza directamente su respuesta.
-  for (const id of ['kwhBimestre', 'gasKgMes', 'res', 'lacteos', 'horasInternet', 'celular', 'prendasAnio']) {
+  const reemplazos = [
+    'kwhBimestre',
+    'gasKgMes',
+    'res',
+    'cerdo',
+    'pollo',
+    'huevo',
+    'lacteos',
+    'horasInternet',
+    'celular',
+    'prendasAnio',
+  ];
+  for (const id of reemplazos) {
     const control = CONTROLES.find((c) => c.id === id);
     if (!control.mostrarSi || control.mostrarSi(respuestas, valores)) copia[id] = valores[id];
   }
@@ -55,15 +67,25 @@ export function kgDeActividad(resultado, actividad) {
 }
 
 /**
+ * Actividades cuyo ahorro muestra un control: las de "ahorroDe" (las tres
+ * carnes muestran el de las comidas principales) o solo la suya.
+ */
+export function actividadesDeAhorro(control) {
+  return control.ahorroDe ?? [control.actividad];
+}
+
+/**
  * Compara el resultado real con el simulado.
- * @returns {{ ahorroKg: number, porcentaje: number, ahorroPorActividad: (id: string) => number }}
+ * @returns {{ ahorroKg: number, porcentaje: number, ahorroDeActividades: (ids: string[]) => number }}
  *   ahorroKg positivo = se reduce la huella; negativo = aumenta.
+ *   ahorroDeActividades suma el ahorro de varias actividades juntas.
  */
 export function compararEscenario(real, simulado) {
   const ahorroKg = real.total - simulado.total;
   return {
     ahorroKg,
     porcentaje: real.total > 0 ? (ahorroKg / real.total) * 100 : 0,
-    ahorroPorActividad: (actividad) => kgDeActividad(real, actividad) - kgDeActividad(simulado, actividad),
+    ahorroDeActividades: (ids) =>
+      ids.reduce((suma, id) => suma + kgDeActividad(real, id) - kgDeActividad(simulado, id), 0),
   };
 }

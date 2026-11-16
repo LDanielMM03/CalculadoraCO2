@@ -14,6 +14,7 @@ import {
   BIMESTRES_ANIO,
   DIAS_ANIO,
   PORCIONES_POR_SEMANA,
+  COMIDAS_PRINCIPALES_SEMANA,
   ANIOS_RENOVACION,
 } from '../datos/supuestos';
 
@@ -47,7 +48,8 @@ export function indexarFactores(lista) {
  * Calcula la huella anual.
  * @param {object} r         Respuestas del cuestionario
  * @param {object} factores  Factores indexados por clave (ver indexarFactores)
- * @returns {{ porCategoria: object, total: number, ordenadas: Array, actividades: Array, usados: Array }}
+ * @returns {{ porCategoria: object, total: number, ordenadas: Array, actividades: Array, usados: Array, dieta: object }}
+ *   dieta = { comidasConCarne, comidasPlantas, baseKg }: datos para explicar el cálculo de alimentación
  */
 export function calcularHuella(r, factores) {
   const usados = new Set(); // Claves de los factores que intervinieron
@@ -83,13 +85,30 @@ export function calcularHuella(r, factores) {
     energia += sumar('gas', 'Gas LP', 'energia', (kgGasAnuales * f('gas_lp_kg')) / habitantes);
   }
 
-  // --- Alimentación: porciones por semana durante todo el año ---------------
-  const porcionesAnuales = (frecuencia) => PORCIONES_POR_SEMANA[frecuencia] * SEMANAS_ANIO;
+  // --- Alimentación: modelo de sustitución -----------------------------------
+  // 1. La semana tiene COMIDAS_PRINCIPALES_SEMANA comidas (comida y cena).
+  // 2. Las que llevan res, cerdo o pollo se cuentan con el factor de esa carne.
+  // 3. Las que quedan se cuentan como comidas a base de plantas. Si la carne
+  //    declarada pasa de las comidas principales, se cuenta tal como se
+  //    declaró y no queda ninguna comida de plantas (no se recorta nada).
+  // Como cualquier carne emite más que una comida de plantas, comer menos
+  // carne SIEMPRE baja la huella: cada comida que deja de llevar carne pasa a
+  // contarse como comida de plantas (o, si ya no quedaban, simplemente se resta).
+  // El huevo y los lácteos se suman aparte porque acompañan a las comidas en
+  // lugar de reemplazarlas. El resto de la dieta (tortilla, cereales, bebidas,
+  // dulces...) es una base fija anual, igual para todas las personas.
+  const porSemana = (frecuencia) => PORCIONES_POR_SEMANA[frecuencia];
+  const porcionesAnuales = (frecuencia) => porSemana(frecuencia) * SEMANAS_ANIO;
+  const comidasConCarne = porSemana(r.res) + porSemana(r.cerdo) + porSemana(r.pollo);
+  const comidasPlantas = Math.max(0, COMIDAS_PRINCIPALES_SEMANA - comidasConCarne);
   const alimentacion =
     sumar('res', 'Res', 'alimentacion', porcionesAnuales(r.res) * f('res_porcion')) +
+    sumar('cerdo', 'Cerdo', 'alimentacion', porcionesAnuales(r.cerdo) * f('cerdo_porcion')) +
     sumar('pollo', 'Pollo', 'alimentacion', porcionesAnuales(r.pollo) * f('pollo_porcion')) +
+    sumar('vegetal', 'Comidas de plantas', 'alimentacion', comidasPlantas * SEMANAS_ANIO * f('vegetal_porcion')) +
+    sumar('huevo', 'Huevo', 'alimentacion', porcionesAnuales(r.huevo) * f('huevo_porcion')) +
     sumar('lacteos', 'Lácteos', 'alimentacion', porcionesAnuales(r.lacteos) * f('lacteos_porcion')) +
-    sumar('vegetal', 'Comida de plantas', 'alimentacion', porcionesAnuales(r.vegetal) * f('vegetal_porcion'));
+    sumar('base', 'Resto de la dieta', 'alimentacion', f('base_dieta_anual'));
 
   // --- Consumo ---------------------------------------------------------------
   // Internet: solo redes y centros de datos (la luz ya está en el recibo).
@@ -115,6 +134,8 @@ export function calcularHuella(r, factores) {
     ordenadas,
     actividades: actividades.sort((a, b) => b.kg - a.kg),
     usados: [...usados].map((clave) => factores[clave]),
+    // Para explicar el cálculo de alimentación en "Cómo se calculó".
+    dieta: { comidasConCarne, comidasPlantas, baseKg: factores.base_dieta_anual.valor },
   };
 }
 

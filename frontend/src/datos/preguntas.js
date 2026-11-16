@@ -126,17 +126,21 @@ export const PASOS = [
   {
     id: 'alimentacion',
     titulo: 'Alimentación',
-    descripcion: 'Cuántas veces comes cada tipo de alimento.',
+    // Las comidas a base de plantas no se preguntan: son las comidas
+    // principales que quedan sin carne (ver logica/calculo.js).
+    descripcion:
+      'Cuántas veces comes cada tipo de alimento. Las comidas y cenas sin carne se cuentan como comidas a base de plantas.',
     preguntas: [
       { id: 'res', tipo: 'segmentos', etiqueta: '¿Con qué frecuencia comes carne de res?', opciones: FRECUENCIAS },
-      { id: 'pollo', tipo: 'segmentos', etiqueta: '¿Y pollo?', opciones: FRECUENCIAS },
-      { id: 'lacteos', tipo: 'segmentos', etiqueta: '¿Y lácteos, como leche, queso o yogur?', opciones: FRECUENCIAS },
       {
-        id: 'vegetal',
+        id: 'cerdo',
         tipo: 'segmentos',
-        etiqueta: '¿Y comidas a base de plantas, como frijol, verduras o lenteja?',
+        etiqueta: '¿Y carne de cerdo, como carnitas, chuleta o al pastor?',
         opciones: FRECUENCIAS,
       },
+      { id: 'pollo', tipo: 'segmentos', etiqueta: '¿Y pollo?', opciones: FRECUENCIAS },
+      { id: 'huevo', tipo: 'segmentos', etiqueta: '¿Y huevo?', opciones: FRECUENCIAS },
+      { id: 'lacteos', tipo: 'segmentos', etiqueta: '¿Y lácteos, como leche, queso o yogur?', opciones: FRECUENCIAS },
     ],
   },
   {

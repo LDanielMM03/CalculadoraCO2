@@ -62,7 +62,12 @@ CREATE TABLE respuestas (
     -- Suma de las cuatro categorías
     total_kg         NUMERIC(10,2) NOT NULL CHECK (total_kg        >= 0),
     -- Respuestas detalladas del cuestionario en formato JSON
-    detalle          JSONB         NOT NULL DEFAULT '{}'::jsonb
+    detalle          JSONB         NOT NULL DEFAULT '{}'::jsonb,
+    -- Versión del método de cálculo con que se obtuvieron los kg (ver
+    -- VERSION_CALCULO en backend/src/calculo.js). Las estadísticas solo
+    -- promedian la versión vigente. Sin valor por omisión: cada respuesta
+    -- nueva debe decir su versión de forma explícita.
+    version_calculo  SMALLINT      NOT NULL CHECK (version_calculo >= 1)
 );
 
 -- Índice para acelerar las consultas filtradas por carrera y semestre

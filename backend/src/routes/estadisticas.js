@@ -11,6 +11,11 @@
 //   - promedioPorCategoria: promedio de cada categoría del grupo
 //   - promedioPorCarrera:   promedio de cada carrera (ver nota abajo)
 //
+// VERSIÓN DEL MÉTODO: solo se promedian las respuestas calculadas con el
+// método vigente (VERSION_CALCULO, ver calculo.js). Las de versiones
+// anteriores siguen en la base como historial, pero sus kg no son
+// comparables con los actuales y no entran en ningún promedio ni conteo.
+//
 // ANONIMATO: si el grupo tiene menos de MINIMO_RESPUESTAS, no se devuelve
 // ningún promedio; solo el número de respuestas y un mensaje. La misma regla
 // se aplica a cada carrera de "promedioPorCarrera", para que una carrera con
@@ -25,6 +30,7 @@
 const express = require('express');
 const { consulta } = require('../db');
 const { CARRERAS } = require('../validacion');
+const { VERSION_CALCULO } = require('../calculo');
 
 const router = express.Router();
 
@@ -80,7 +86,8 @@ router.get('/', async (req, res) => {
   try {
     // Las dos consultas son PARAMETRIZADAS: los filtros viajan aparte del
     // texto SQL. "$1::text IS NULL OR ..." significa: si no hay filtro de
-    // carrera, la condición se cumple para todas las filas.
+    // carrera, la condición se cumple para todas las filas. Ambas cuentan solo
+    // la versión vigente del método de cálculo.
     //
     // Se ejecutan al mismo tiempo (Promise.all) porque no dependen entre sí.
     const [grupo, carreras] = await Promise.all([
@@ -93,9 +100,10 @@ router.get('/', async (req, res) => {
                 ROUND(AVG(alimentacion_kg), 1) AS alimentacion,
                 ROUND(AVG(consumo_kg), 1)      AS consumo
            FROM respuestas
-          WHERE ($1::text IS NULL OR carrera = $1::text)
+          WHERE version_calculo = $3::smallint
+            AND ($1::text IS NULL OR carrera = $1::text)
             AND ($2::smallint IS NULL OR semestre = $2::smallint)`,
-        [filtros.carrera, filtros.semestre]
+        [filtros.carrera, filtros.semestre, VERSION_CALCULO]
       ),
       // 2. Promedio de cada carrera. Solo respeta el filtro de semestre: así
       //    se pueden comparar todas las carreras y la pantalla resalta la
@@ -105,9 +113,10 @@ router.get('/', async (req, res) => {
                 COUNT(*)::int           AS respuestas,
                 ROUND(AVG(total_kg), 1) AS total
            FROM respuestas
-          WHERE ($1::smallint IS NULL OR semestre = $1::smallint)
+          WHERE version_calculo = $2::smallint
+            AND ($1::smallint IS NULL OR semestre = $1::smallint)
           GROUP BY carrera`,
-        [filtros.semestre]
+        [filtros.semestre, VERSION_CALCULO]
       ),
     ]);
 
